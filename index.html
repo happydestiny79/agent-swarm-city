@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Agent-Swarm City — one OSM tile</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4efe4;
+      --muted: #bdb3a4;
+      --panel: rgba(18, 20, 22, 0.82);
+      --line: rgba(244, 239, 228, 0.16);
+      --accent: #ffb45e;
+      --bad: #ff6b57;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0f11; }
+    body {
+      font: 14px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--ink);
+    }
+    #app, #app canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #app canvas { touch-action: none; cursor: grab; }
+    #app canvas:active { cursor: grabbing; }
+    #hud {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: min(360px, calc(100vw - 28px));
+      padding: 14px 15px 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    #hud .title {
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      font-weight: 700;
+    }
+    #hud .title span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 3px 10px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .grid b { color: var(--ink); font-weight: 600; text-align: right; }
+    .value { color: var(--accent); }
+    .value.bad { color: var(--bad); }
+    #warn {
+      margin-top: 9px;
+      padding: 7px 9px;
+      border: 1px solid rgba(255, 107, 87, 0.5);
+      border-radius: 9px;
+      background: rgba(255, 107, 87, 0.12);
+      color: #ffd6d0;
+      font-size: 12px;
+    }
+    #warn[hidden] { display: none; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 11px;
+      pointer-events: auto;
+    }
+    button {
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(244, 239, 228, 0.09);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(244, 239, 228, 0.16); }
+    label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+    .foot {
+      margin-top: 9px;
+      font-size: 10px;
+      color: rgba(189, 179, 164, 0.75);
+    }
+    #boot {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #0d0f11;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+    #boot.gone { opacity: 0; pointer-events: none; }
+    @media (max-height: 420px) {
+      #hud { transform: scale(0.92); transform-origin: left bottom; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="boot">loading one OSM tile…</div>
+
+  <div id="hud">
+    <div class="title">
+      Agent-Swarm City
+      <span>one OSM tile · robot electric scooter · file-per-owner pipeline</span>
+    </div>
+    <div class="grid">
+      <span>state</span><b id="state" class="value">starting…</b><span>lap</span><b id="lap">0</b>
+      <span>speed</span><b id="speed">0</b><span>progress</span><b id="progress">0%</b>
+      <span>distance</span><b id="dist">0</b><span>route</span><b id="route">–</b>
+      <span>ray down</span><b id="down">–</b><span>ray fwd</span><b id="fwd">–</b>
+    </div>
+    <div id="warn" hidden></div>
+    <div class="controls">
+      <button id="pause" type="button">Pause</button>
+      <button id="reset" type="button">Reset</button>
+      <label><input id="ghost" type="checkbox" checked /> route</label>
+    </div>
+    <div class="foot">
+      OSM data © contributors, ODbL. Stuck reports POST to <code>/api/stuck</code> → <code>out/stuck.json</code>.
+    </div>
+  </div>
+
+  <script type="module" src="./bundle.js"></script>
+</body>
+</html>

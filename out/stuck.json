@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "stuck": false,
+  "reason": null,
+  "x": 1119.66,
+  "z": 781.27,
+  "yaw": -1.044,
+  "distance": 20.62,
+  "routeLength": 5216.45,
+  "progress": 0.004,
+  "speed": 9,
+  "elapsed": 2.29,
+  "buildingClearance": 55.776,
+  "offRoadClearance": 0,
+  "lap": 0,
+  "ray": {
+    "down": 1.57,
+    "forward": null
+  },
+  "updatedAt": "2026-12-24T16:19:30.892Z"
+}

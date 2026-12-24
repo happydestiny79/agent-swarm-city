@@ -1,0 +1,51 @@
+# Agent-Swarm City
+
+One real OpenStreetMap tile — the Seattle waterfront — turned into a self-contained 3D web prototype with a robot electric scooter that drives a computed route. Built as a file-per-owner pipeline, verified in Node before anything reaches the browser.
+
+![status](https://img.shields.io/badge/verify-passing-brightgreen)
+
+## What is in the tile
+
+- Source: OpenStreetMap, ODbL. bbox `-122.345,47.600` → `-122.330,47.612`.
+- 3,156 roads (831 drivable), 454 buildings (147 missing heights guessed and flagged), 23 piers, 6 water polygons.
+- 8,352 tree instances, 25 placed docks.
+- Route: 5,216.5 m, 252 points, full loop, minimum building clearance 0.64 m, no stuck state.
+
+Missing heights are never silently treated as real: they are guessed, written with `guessed: true`, and counted in `out/buildings.json`.
+
+## Run it
+
+```bash
+npm ci
+npm run verify     # pipeline + 18 checks, writes out/verify.json
+npm start          # builds and serves http://localhost:8080
+```
+
+Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`). On GitHub Pages the site is static, so the browser does not post; the Node ride is the authoritative stuck check.
+
+## Pipeline
+
+| Step | Output | Done condition |
+| --- | --- | --- |
+| `01-contract` | `out/contract.json` | tile validates against `tile.schema.json`; no silent heights |
+| `02-streets` | `public/assets/streets.glb` | flat ribbons, top faces front-facing, 121.5 km centerlines |
+| `03-buildings` | `public/assets/buildings.glb` | 454 extruded footprints, heights 3–259 m, guesses flagged |
+| `04-trees` | `public/assets/trees.json` | instance count equals row count (8,352) |
+| `05-docks` | `public/assets/docks.placed.json` | 25 docks placed on water/pier geometry |
+| `06-ride` | `out/ride.json`, `out/stuck.json` | route is graph-connected, full loop, no stuck |
+
+`src/geo.js` and `src/ride-core.js` are pure data/logic with no three.js dependency, so Node and the browser share one source of truth. The rider only reads world data and writes `stuck.json`; it never patches meshes.
+
+## Browser build
+
+`npm run build` assembles `dist/` (`index.html`, `bundle.js`, assets, tile data, `.nojekyll`). `esbuild` bundles `src/entry.js` → `dist/bundle.js`. The page uses relative asset paths so it works from a project subpath on Pages.
+
+## GitHub Pages
+
+Push to `main` (or `master`). `.github/workflows/pages.yml` runs `npm ci`, `npm run verify`, then deploys `dist` with Actions. The first deployment enables Pages via `configure-pages`.
+
+Known limits: OSM relations/multipolygons are ignored by the extract; the route is a DFS traversal with backtracks, not a scenic loop; forward lookahead is 9 m.
+
+## Attribution
+
+Buildings, roads, piers, and water come from © OpenStreetMap contributors, available under the Open Database License (ODbL). The tile extract and generated assets retain that attribution in `data/tile.json` and `out/contract.json`.

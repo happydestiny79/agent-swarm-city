@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent-swarm city tile",
+  "type": "object",
+  "required": ["meta", "roads", "buildings", "piers", "waters"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["source", "license", "bbox", "counts"],
+      "properties": {
+        "source": { "const": "OpenStreetMap" },
+        "license": { "const": "ODbL" },
+        "bbox": {
+          "type": "object",
+          "required": ["min_lon", "min_lat", "max_lon", "max_lat"],
+          "properties": {
+            "min_lon": { "type": "number" },
+            "min_lat": { "type": "number" },
+            "max_lon": { "type": "number" },
+            "max_lat": { "type": "number" }
+          }
+        },
+        "counts": { "type": "object" }
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "coords"],
+        "properties": {
+          "id": { "type": "string" },
+          "class": { "type": "string" },
+          "drivable": { "type": "boolean" },
+          "name": { "type": ["string", "null"] },
+          "coords": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "coords", "height", "guessed"],
+        "properties": {
+          "id": { "type": "string" },
+          "height": { "type": "number", "exclusiveMinimum": 0 },
+          "guessed": { "type": "boolean" },
+          "levels": { "type": ["string", "number", "null"] },
+          "coords": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "piers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "coords"],
+        "properties": {
+          "id": { "type": "string" },
+          "coords": { "type": "array", "minItems": 2, "items": { "type": "array", "items": { "type": "number" } } }
+        }
+      }
+    },
+    "waters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "coords"],
+        "properties": {
+          "id": { "type": "string" },
+          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } }
+        }
+      }
+    }
+  }
+}
