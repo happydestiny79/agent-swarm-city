@@ -57,6 +57,25 @@ function buildScooter() {
   light.position.set(0, 0.62, 0.74);
   group.add(light);
 
+  const headLight = new THREE.SpotLight(0xfff1d6, 120, 60, 0.5, 0.6, 1.4);
+  headLight.position.set(0, 0.9, 1.0);
+  const headTarget = new THREE.Object3D();
+  headTarget.position.set(0, 0.1, 7);
+  headLight.target = headTarget;
+  group.add(headLight, headTarget);
+
+  const tail = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 8, 6),
+    new THREE.MeshStandardMaterial({ color: 0xff5b4a, emissive: 0xff2a1a, emissiveIntensity: 1.4 })
+  );
+  tail.position.set(0, 0.58, -0.72);
+  group.add(tail);
+
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.32, 0.36), silver);
+  basket.position.set(0, 0.62, 0.8);
+  basket.castShadow = true;
+  group.add(basket);
+
   // Robot rider: boxy body, round head, cyan eyes, one antenna.
   const rider = new THREE.Group();
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.24), new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.5 }));
@@ -113,11 +132,14 @@ export async function startRide() {
     warn: $("warn"),
     pause: $("pause"),
     reset: $("reset"),
+    view: $("view"),
     ghost: $("ghost"),
   };
 
   let paused = false;
+  let overview = false;
   let lap = 0;
+  const look = new THREE.Vector3();
   let lastPost = 0;
   let stuckPosted = false;
   let last = performance.now();
@@ -207,6 +229,12 @@ export async function startRide() {
     last = performance.now();
   });
   el.ghost.addEventListener("change", () => world.setGhostVisible(el.ghost.checked));
+  el.view.addEventListener("click", () => {
+    overview = !overview;
+    world.setOverview(overview);
+    el.view.textContent = overview ? "Ride view" : "Overview";
+  });
+  world.setOverview(false);
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -227,6 +255,11 @@ export async function startRide() {
       scooter.frontR.rotation.x = spin;
       scooter.rear.rotation.x = spin;
 
+      look.set(
+        current.x + Math.sin(current.yaw) * 1.5,
+        0.6,
+        current.z + Math.cos(current.yaw) * 8
+      );
       const down = rayDown(current.x, current.z);
       const fwd = rayForward(current.x, current.z, current.yaw);
       show(current, down, fwd);
@@ -245,7 +278,7 @@ export async function startRide() {
       }
     }
 
-    world.render(dt, scooter.group.position);
+    world.render(dt, scooter.group, look);
     requestAnimationFrame(frame);
   }
 

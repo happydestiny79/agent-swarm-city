@@ -36,6 +36,11 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 `src/geo.js` and `src/ride-core.js` are pure data/logic with no three.js dependency, so Node and the browser share one source of truth. The rider only reads world data and writes `stuck.json`; it never patches meshes.
 
+## What you see
+
+- Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
+- Dashed center markings on drivable roads, instanced windows across the 454 footprints (about 49k windows), two tree types for the 8,352 trees, dock railings and 10 boats, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
+
 ## Browser build
 
 `npm run build` assembles `dist/` (`index.html`, `bundle.js`, assets, tile data, `.nojekyll`). `esbuild` bundles `src/entry.js` → `dist/bundle.js`. The page uses relative asset paths so it works from a project subpath on Pages.

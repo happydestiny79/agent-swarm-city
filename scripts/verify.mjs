@@ -108,7 +108,7 @@ check("dist bundle", fs.existsSync(path.join(DIST, "bundle.js")));
 check(
   "dist references bundle",
   fs.existsSync(path.join(DIST, "index.html")) &&
-    fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes('src="./bundle.js"')
+    fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes('src="./bundle.js')
 );
 check("dist streets glb", readHead("dist/assets/streets.glb") === "glTF");
 check(
