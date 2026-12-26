@@ -39,7 +39,9 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 ## What you see
 
 - Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
-- Dashed center markings on drivable roads, instanced windows across the 454 footprints (about 49k windows), two tree types for the 8,352 trees, dock railings and 10 boats, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
+- Sidewalks and curb edge lines along the streets; instanced roof parapets, rooftop units and doors on the 454 footprints, with varied building colors; a sun disc, foam at the waterline, and bobbing boats.
+- Dashed center markings on drivable roads, instanced windows across the 454 footprints (about 49k windows), two tree types for the 8,352 trees, dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
+- A camera collision ray keeps the chase cam out of buildings; drag to orbit and scroll to zoom.
 
 ## Browser build
 
@@ -49,7 +51,7 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 Push to `main` (or `master`). `.github/workflows/pages.yml` runs `npm ci`, `npm run verify`, then deploys `dist` with Actions. The first deployment enables Pages via `configure-pages`.
 
-Known limits: OSM relations/multipolygons are ignored by the extract; the route is a DFS traversal with backtracks, not a scenic loop; forward lookahead is 9 m.
+Known limits: OSM relations/multipolygons are ignored by the extract; the route is a DFS traversal with backtracks, not a scenic loop; forward clearance is checked by the ride raycast.
 
 ## Attribution
 

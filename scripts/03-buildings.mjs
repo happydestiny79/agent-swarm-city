@@ -26,6 +26,7 @@ const geos = [];
 const manifest = [];
 let skipped = 0;
 
+const palette = [0xb9a99a, 0xae9f8d, 0xc0b0a0, 0x9f9a8e, 0xb4a494, 0x8f9491];
 for (const b of tile.buildings) {
   try {
     const shape = new THREE.Shape();
@@ -48,7 +49,8 @@ for (const b of tile.buildings) {
 
     const count = geo.attributes.position.count;
     const colors = new Float32Array(count * 3);
-    const c = new THREE.Color(b.guessed ? 0x9aa0a6 : 0xb9a99a);
+    const hash = [...b.id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 0);
+    const c = new THREE.Color(b.guessed ? 0x9aa0a6 : palette[hash % palette.length]);
     for (let i = 0; i < count; i++) {
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
