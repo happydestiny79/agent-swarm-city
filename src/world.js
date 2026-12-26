@@ -63,23 +63,102 @@ function makeCloudTexture() {
   return tex;
 }
 
-function makeTreeGeometry() {
-  const trunk = new THREE.CylinderGeometry(0.11, 0.17, 1.4, 5);
-  trunk.translate(0, 0.7, 0);
-  const crownA = new THREE.ConeGeometry(1.35, 2.3, 6);
-  crownA.translate(0, 2.25, 0);
-  const crownB = new THREE.ConeGeometry(0.95, 1.9, 6);
-  crownB.translate(0, 3.25, 0);
-  return mergeGeometries([trunk, crownA, crownB], false);
+function colorize(geo, hex) {
+  const c = new THREE.Color(hex);
+  const n = geo.attributes.position.count;
+  const arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    arr[i * 3] = c.r;
+    arr[i * 3 + 1] = c.g;
+    arr[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+  return geo;
 }
 
-function makeRoundTree() {
-  const trunk = new THREE.CylinderGeometry(0.14, 0.22, 2.0, 6);
-  trunk.translate(0, 1.0, 0);
-  const canopy = new THREE.SphereGeometry(1.9, 7, 5);
-  canopy.scale(1, 0.85, 1);
-  canopy.translate(0, 3.1, 0);
-  return mergeGeometries([trunk, canopy], false);
+function hash01(x, z, seed) {
+  const v = Math.sin(x * 12.9898 + z * 78.233 + seed * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+function mergeParts(parts) {
+  return mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)), false);
+}
+
+function makeConiferGeometry() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.12, 0.2, 3.2, 6);
+  trunk.translate(0, 1.6, 0);
+  parts.push(colorize(trunk, 0x5a4632));
+  const layers = [
+    [1.8, 2.1, 2.0, 0x1f4d2a],
+    [1.5, 2.0, 2.8, 0x24582f],
+    [1.2, 1.8, 3.5, 0x2a6335],
+    [0.9, 1.5, 4.1, 0x326d3b],
+    [0.55, 1.2, 4.6, 0x3a7742],
+  ];
+  for (const [r, h, y, c] of layers) {
+    const cone = new THREE.ConeGeometry(r, h, 7);
+    cone.translate(0, y, 0);
+    parts.push(colorize(cone, c));
+  }
+  return mergeParts(parts);
+}
+
+function makeBroadleafGeometry() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.18, 0.28, 3.8, 7);
+  trunk.translate(0, 1.9, 0);
+  parts.push(colorize(trunk, 0x5b4636));
+  const lobes = [
+    [1.7, 0, 4.3, 0, 1.0, 0.85, 1.0, 0x2f6b33],
+    [1.3, -1.2, 3.9, 0.4, 0.9, 0.8, 0.9, 0x37743a],
+    [1.25, 1.1, 4.0, -0.3, 0.9, 0.8, 0.9, 0x2b6330],
+    [1.0, 0.1, 4.9, 0.1, 0.8, 0.7, 0.8, 0x3d7a40],
+  ];
+  for (const [r, x, y, z, sx, sy, sz, c] of lobes) {
+    const g = new THREE.IcosahedronGeometry(r, 0);
+    g.scale(sx, sy, sz);
+    g.translate(x, y, z);
+    parts.push(colorize(g, c));
+  }
+  return mergeParts(parts);
+}
+
+function makeYoungGeometry() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.12, 0.2, 2.4, 6);
+  trunk.translate(0, 1.2, 0);
+  parts.push(colorize(trunk, 0x5b4636));
+  const lobes = [
+    [1.1, 0, 2.8, 0, 1.0, 0.85, 1.0, 0x357038],
+    [0.9, -0.8, 2.5, 0.3, 0.9, 0.8, 0.9, 0x3d7a40],
+    [0.85, 0.8, 2.6, -0.2, 0.9, 0.8, 0.9, 0x2b6330],
+  ];
+  for (const [r, x, y, z, sx, sy, sz, c] of lobes) {
+    const g = new THREE.IcosahedronGeometry(r, 0);
+    g.scale(sx, sy, sz);
+    g.translate(x, y, z);
+    parts.push(colorize(g, c));
+  }
+  return mergeParts(parts);
+}
+
+function makeBareGeometry() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.14, 0.22, 4.0, 6);
+  trunk.translate(0, 2.0, 0);
+  parts.push(colorize(trunk, 0x5a4632));
+  for (let i = 0; i < 7; i++) {
+    const len = 1.6 + (i % 3) * 0.5;
+    const b = new THREE.CylinderGeometry(0.03, 0.06, len, 5);
+    b.translate(0, len / 2, 0);
+    b.rotateZ((i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.25));
+    b.rotateY(i * 1.1);
+    b.translate(0, 3.0, 0);
+    parts.push(colorize(b, 0x5a4632));
+  }
+  return mergeParts(parts);
 }
 
 function makeDock(dock) {
@@ -1374,37 +1453,47 @@ export async function createWorld(container) {
   const treesData = await fetch("assets/trees.json").then((r) => r.json());
   const rand = makeRandom(11);
   const dummy = new THREE.Object3D();
-  const coneMatrices = [];
-  const roundMatrices = [];
+  const species = [
+    { geo: makeConiferGeometry(), scale: [0.9, 1.6], name: "tree0" },
+    { geo: makeBroadleafGeometry(), scale: [0.9, 1.5], name: "tree1" },
+    { geo: makeYoungGeometry(), scale: [0.7, 1.1], name: "tree2" },
+    { geo: makeBareGeometry(), scale: [0.8, 1.4], name: "tree3" },
+  ];
+  const buckets = species.map(() => []);
+  const tints = species.map(() => []);
   for (const row of treesData.rows) {
     dummy.position.set(row.x, 0, row.z);
-    const s = 0.85 + rand() * 0.55;
+    const h = hash01(row.x, row.z, 17);
+    const idx = h < 0.40 ? 0 : h < 0.74 ? 1 : h < 0.86 ? 2 : 3;
+    const sp = species[idx];
+    const s = sp.scale[0] + rand() * (sp.scale[1] - sp.scale[0]);
     dummy.scale.setScalar(s);
     dummy.rotation.y = rand() * Math.PI * 2;
     dummy.updateMatrix();
-    if (rand() < 0.25) roundMatrices.push(dummy.matrix.clone());
-    else coneMatrices.push(dummy.matrix.clone());
+    buckets[idx].push(dummy.matrix.clone());
+    const b = 0.82 + rand() * 0.18;
+    tints[idx].push(b, b, b);
   }
 
-  const makeTrees = (matrices, geo) => {
+  const makeTree = (matrices, tintsArr, geo, name) => {
     if (!matrices.length) return;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true });
     const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     const c = new THREE.Color();
     matrices.forEach((_, i) => {
-      c.setHSL(0.26 + rand() * 0.06, 0.35 + rand() * 0.22, 0.2 + rand() * 0.1);
+      c.setRGB(tintsArr[i * 3], tintsArr[i * 3 + 1], tintsArr[i * 3 + 2]);
       mesh.setColorAt(i, c);
     });
-    mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.name = name;
     mesh.frustumCulled = false;
     scene.add(mesh);
   };
-  makeTrees(coneMatrices, makeTreeGeometry());
-  makeTrees(roundMatrices, makeRoundTree());
+  species.forEach((sp, i) => makeTree(buckets[i], tints[i], sp.geo, sp.name));
 
   const docksData = await fetch("assets/docks.placed.json").then((r) => r.json());
   const docks = new THREE.Group();
@@ -1565,7 +1654,7 @@ export async function createWorld(container) {
     renderer.setPixelRatio(0.5);
     renderer.shadowMap.enabled = false;
     scene.traverse((o) => {
-      if (o.isInstancedMesh && !KEEP_LITE.has(o.name)) o.visible = false;
+      if (o.isInstancedMesh && !o.name.startsWith("tree") && !KEEP_LITE.has(o.name)) o.visible = false;
       if (o.isLight) o.castShadow = false;
       if (o.material) {
         o.material.castShadow = false;
