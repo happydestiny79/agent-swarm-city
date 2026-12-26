@@ -429,6 +429,7 @@ function addBuildingWindows(scene, buildings, rand) {
     metalness: 0.35,
     emissive: 0x081015,
   });
+  mat.name = "windowGlass";
   const matrices = [];
   const colors = [];
   const frameMatrices = [];
@@ -1283,12 +1284,14 @@ function addStreetLights(scene, roads, buildings, rand) {
   };
 
   make(poleMatrices, poleGeo, new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.65, metalness: 0.5 }), "streetLights");
-  make(headMatrices, headGeo, new THREE.MeshStandardMaterial({
+  const lampMat = new THREE.MeshStandardMaterial({
     color: 0xffe2b0,
     emissive: 0xffb45e,
     emissiveIntensity: 0.7,
     roughness: 0.5,
-  }), "lampHeads");
+  });
+  lampMat.name = "lampGlass";
+  make(headMatrices, headGeo, lampMat, "lampHeads");
 }
 
 function addBuoys(scene, tile, docksData, rand) {
@@ -1577,6 +1580,111 @@ function addManholes(scene, roads, rand) {
   scene.add(mesh);
 }
 
+function addTraffic(scene, roads, rand) {
+  const group = new THREE.Group();
+  group.name = "traffic";
+  const vehicles = [];
+  const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.1, 12);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.9 });
+  const makeCar = () => {
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2f3a44, roughness: 0.4, metalness: 0.4 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fc7ff, roughness: 0.15, metalness: 0.5, emissive: 0x0a1a22 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.55, 0.9), bodyMat);
+    body.position.y = 0.65;
+    g.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.45, 0.8), glassMat);
+    cabin.position.set(0, 1.15, 0);
+    g.add(cabin);
+    for (const [x, z] of [[-0.72, -0.38], [0.72, -0.38], [-0.72, 0.38], [0.72, 0.38]]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.position.set(x, 0.22, z);
+      g.add(w);
+    }
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xfff3b8, emissive: 0xffd35e, emissiveIntensity: 1.2 });
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff5b4a, emissive: 0xff2a1a, emissiveIntensity: 1.2 });
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.06), headMat);
+    hl.position.set(0, 0.72, 0.47);
+    g.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.06), tailMat);
+    tl.position.set(0, 0.72, -0.47);
+    g.add(tl);
+    return g;
+  };
+  const makeScooter = () => {
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.5 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 1.2), bodyMat);
+    deck.position.y = 0.42;
+    g.add(deck);
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), dark);
+    stem.position.set(0, 0.9, 0.35);
+    g.add(stem);
+    const wheelGeo2 = new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12);
+    wheelGeo2.rotateZ(Math.PI / 2);
+    for (const z of [-0.45, 0.45]) {
+      const w = new THREE.Mesh(wheelGeo2, dark);
+      w.position.set(0, 0.16, z);
+      g.add(w);
+    }
+    return g;
+  };
+  const pointAt = (road, t) => {
+    const pts = road.coords;
+    if (!pts || pts.length < 2) return null;
+    const segs = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, z1] = pts[i];
+      const [x2, z2] = pts[i + 1];
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      if (len < 1e-6) continue;
+      segs.push({ x1, z1, x2, z2, len, start: total });
+      total += len;
+    }
+    if (!segs.length) return null;
+    const d = (((t % 1) + 1) % 1) * total;
+    for (const seg of segs) {
+      if (d <= seg.start + seg.len || seg === segs[segs.length - 1]) {
+        const k = Math.max(0, Math.min(1, (d - seg.start) / seg.len));
+        return {
+          x: seg.x1 + (seg.x2 - seg.x1) * k,
+          z: seg.z1 + (seg.z2 - seg.z1) * k,
+          angle: Math.atan2(seg.x2 - seg.x1, seg.z2 - seg.z1),
+        };
+      }
+    }
+    return null;
+  };
+  const candidates = roads.filter((r) => r.drivable !== false && r.coords && r.coords.length > 1);
+  const addVehicle = (road, type, t, speed, offset, lane, parked) => {
+    const p = pointAt(road, t);
+    if (!p) return;
+    const mesh = type === "car" ? makeCar() : makeScooter();
+    const side = lane === 0 ? 1 : -1;
+    const off = (0.55 + Math.abs(offset) * 0.9) * side;
+    mesh.position.set(p.x + Math.cos(p.angle + Math.PI / 2) * off, 0.22, p.z + Math.sin(p.angle + Math.PI / 2) * off);
+    mesh.rotation.y = p.angle;
+    group.add(mesh);
+    vehicles.push({ mesh, road, t, speed, offset, lane, parked, type });
+  };
+  for (let i = 0; i < 18; i++) {
+    const road = candidates[Math.floor(rand() * candidates.length)];
+    if (!road) break;
+    const lane = i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : 2;
+    addVehicle(road, "car", rand(), 0.2 + rand() * 0.6, rand() * 2.5, lane, i % 4 === 0);
+  }
+  for (let i = 0; i < 12; i++) {
+    const road = candidates[Math.floor(rand() * candidates.length)];
+    if (!road) break;
+    addVehicle(road, "scooter", rand(), 0.5 + rand() * 1.1, rand() * 2.2, i % 2, false);
+  }
+  scene.add(group);
+  return { group, vehicles, pointAt };
+}
+
 export async function createWorld(container) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdce2d4);
@@ -1657,6 +1765,20 @@ export async function createWorld(container) {
   sunSprite.scale.set(180, 180, 1);
   sunSprite.name = "sun";
   scene.add(sunSprite);
+  const moonSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeSunTexture(),
+      color: 0xfff4d0,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      fog: false,
+    })
+  );
+  moonSprite.scale.set(140, 140, 1);
+  moonSprite.name = "moon";
+  moonSprite.visible = false;
+  scene.add(moonSprite);
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(3200, 4200),
@@ -1691,6 +1813,50 @@ export async function createWorld(container) {
     scene.add(mesh);
   }
 
+  let timeMode = 0;
+  function applyTime() {
+    const day = timeMode === 0;
+    const dusk = timeMode === 1;
+    const night = timeMode === 2;
+    sun.color.set(day ? 0xfff0d8 : dusk ? 0xffb45e : 0x9fc7ff);
+    sun.intensity = day ? 2.1 : dusk ? 1.1 : 0.25;
+    sun.position.set(day ? 220 : -180, day ? 360 : dusk ? 120 : 80, 180);
+    hemi.color.set(day ? 0xdfeaf2 : dusk ? 0x8a7a86 : 0x2a3a55);
+    hemi.groundColor.set(day ? 0x6b6a55 : dusk ? 0x4a3a3a : 0x0b1424);
+    hemi.intensity = day ? 0.85 : dusk ? 0.45 : 0.25;
+    fill.intensity = day ? 0.4 : dusk ? 0.3 : 0.4;
+    waterMat.color.set(day ? 0x4f7f8f : dusk ? 0x3f5f6f : 0x1b2b3a);
+    waterMat.opacity = day ? 0.88 : dusk ? 0.9 : 0.95;
+    skyDome.material.uniforms.uTop.value.set(day ? 0x5f9fc4 : dusk ? 0x2b4a6b : 0x0b1424);
+    skyDome.material.uniforms.uBottom.value.set(day ? 0xdce2d4 : dusk ? 0xd9a06a : 0x1b2b3a);
+    sunSprite.visible = day || dusk;
+    sunSprite.material.color.set(day ? 0xfff3d0 : 0xffb45e);
+    moonSprite.visible = night;
+    scene.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (m.name === "windowGlass") {
+          m.emissive.set(night ? 0xffd6a0 : dusk ? 0xffb45e : 0x081015);
+          m.emissiveIntensity = night ? 0.8 : dusk ? 0.25 : 0;
+        }
+        if (m.name === "lampGlass") {
+          m.emissive.set(0xffb45e);
+          m.emissiveIntensity = night ? 1.6 : dusk ? 1.0 : 0.7;
+        }
+      }
+    });
+  }
+  function setTime(mode) {
+    timeMode = mode === 1 || mode === 2 ? mode : 0;
+    applyTime();
+    return timeMode;
+  }
+  function getTime() {
+    return timeMode;
+  }
+  applyTime();
+
   const streets = (await loader.loadAsync("assets/streets.glb")).scene;
   streets.name = "streets";
   streets.traverse((o) => {
@@ -1723,6 +1889,7 @@ export async function createWorld(container) {
   addCrosswalks(scene, tile.roads);
   addStreetFurniture(scene, tile.roads, tile.buildings, makeRandom(606));
   addManholes(scene, tile.roads, makeRandom(5150));
+  const traffic = addTraffic(scene, tile.roads, makeRandom(2024));
 
   const treesData = await fetch("assets/trees.json").then((r) => r.json());
   const rand = makeRandom(11);
@@ -2152,6 +2319,8 @@ export async function createWorld(container) {
       routeLine.visible = v;
     },
     updateCamera,
+    setTime,
+    getTime,
     render(dt, target, look) {
       updateCamera(dt, target, look);
       waterTime += dt;
@@ -2164,6 +2333,17 @@ export async function createWorld(container) {
         b.position.y = 0.12 + Math.sin(waterTime * 0.9 + i * 1.7) * 0.07;
         b.rotation.z = Math.sin(waterTime * 0.6 + i) * 0.012;
         b.rotation.x = Math.cos(waterTime * 0.7 + i * 1.3) * 0.01;
+      });
+      traffic.vehicles.forEach((v) => {
+        if (v.parked) return;
+        v.t += v.speed * dt;
+        if (v.t > 1) v.t -= 1;
+        const p = traffic.pointAt(v.road, v.t);
+        if (!p) return;
+        const side = v.lane === 0 ? 1 : -1;
+        const off = (0.55 + Math.abs(v.offset) * 0.9) * side;
+        v.mesh.position.set(p.x + Math.cos(p.angle + Math.PI / 2) * off, 0.22, p.z + Math.sin(p.angle + Math.PI / 2) * off);
+        v.mesh.rotation.y = p.angle;
       });
       renderer.render(scene, camera);
     },
