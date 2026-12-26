@@ -41,7 +41,7 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 - Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
 - Raised sidewalks (0.06 m) with concrete texture and curbs; storefronts, awnings and canopies on low buildings; antennas and water tanks on tall roofs; 420 pedestrians, 700 streetlights, 80 buoys, and 16 sailboats.
 - Street furniture and crossings: zebra stripes at ~384 intersections (1,920 stripes), 160 benches, 60 bus shelters, 94 trash cans, 250 manholes, and 312 storefront signs.
-- Trees: four species — layered conifers, lumpy broadleaf, young trees, and bare winter trees — with brown trunks and green canopies from vertex colors and per-tree scale/rotation/brightness variation.
+- Trees: four species — layered conifers, lumpy broadleaf, young trees, and bare winter trees — with smooth multi-lobe canopies (icosahedron detail 1), 9-sided noisy conifer layers, 9 bare branches, a leaf-noise texture, per-tree hue/brightness variation, and per-tree close-up framing.
 - Instanced roof parapets, rooftop units and doors on the 454 footprints, with varied building colors; a sun disc, foam at the waterline, and bobbing boats.
 - Dashed center markings on drivable roads, instanced windows across the 454 footprints (about 49k windows), four tree species for the 8,352 trees, dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
 - A camera collision ray keeps the chase cam out of buildings; drag to orbit and scroll to zoom.
@@ -54,12 +54,12 @@ The default scene is the full detail set. On slower devices append `?lite=1` to 
 
 Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses after ~2.5 s, and the camera moves to a fixed shot:
 
-- `?qa=road` — low road chase (9 m behind, 2.2 m up, 60° FOV) with the scooter on-screen.
-- `?qa=trees` — nearest visible tree, close-up (4.5 m, 38° FOV).
-- `?qa=broadleaf`, `?qa=young`, `?qa=bare` — nearest visible tree of that species.
+- `?qa=trees` — nearest conifer (tree0), per-tree close-up (3.6–7.5 m, 42° FOV, sun side).
+- `?qa=broadleaf`, `?qa=young`, `?qa=bare` — nearest visible tree of that species, per-tree framing, sun side.
+- `?qa=road` — low road chase (7 m behind, 2 m up, 65° FOV) with the scooter on-screen; road markings kept.
 - `?qa=overview` — wide 340 m city view.
 
-Append `?lite=1` for slower devices. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v14 build with `?lite=1`.
+Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v15 build with `?lite=1`.
 
 ## Browser build
 

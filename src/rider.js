@@ -238,6 +238,7 @@ export async function startRide() {
 
   const qaParam = new URLSearchParams(location.search).get("qa");
   const treeSpecies =
+    qaParam === "trees" ? "tree0" :
     qaParam === "broadleaf" ? "tree1" :
     qaParam === "young" ? "tree2" :
     qaParam === "bare" ? "tree3" : null;

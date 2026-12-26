@@ -85,21 +85,85 @@ function mergeParts(parts) {
   return mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)), false);
 }
 
+function makeLeafTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2200; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const r = 0.4 + Math.random() * 1.8;
+    const dark = Math.random() < 0.55;
+    const [r0, g0, b0] = dark
+      ? [18 + Math.random() * 30, 55 + Math.random() * 50, 30 + Math.random() * 35]
+      : [140 + Math.random() * 80, 190 + Math.random() * 60, 90 + Math.random() * 70];
+    ctx.fillStyle = `rgba(${r0 | 0},${g0 | 0},${b0 | 0},${0.05 + Math.random() * 0.14})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function treeNoise(x, y, z) {
+  return (
+    Math.sin(x * 2.1 + y * 1.7 + z * 2.9) * 0.5 +
+    Math.sin(x * 4.3 - y * 2.9 + z * 3.7) * 0.3 +
+    Math.sin(x * 7.1 + y * 5.3 - z * 6.1) * 0.2
+  );
+}
+
+function displace(geo, amp, freq = 1) {
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const d = amp * treeNoise(x * freq, y * freq, z * freq);
+    if (nor) {
+      const nx = nor.getX(i);
+      const ny = nor.getY(i);
+      const nz = nor.getZ(i);
+      pos.setXYZ(i, x + nx * d, y + ny * d, z + nz * d);
+    } else {
+      pos.setXYZ(i, x + x * d, y + y * d, z + z * d);
+    }
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const TREE_CAM_OFFSET = 5.5;
+const TREE_CAM_Y = 2.8;
+const TREE_CAM_ANGLE = 0.9; // camera on the sun side so close-ups are lit
+const TREE_CAM_FOV = 42;
+
 function makeConiferGeometry() {
   const parts = [];
-  const trunk = new THREE.CylinderGeometry(0.12, 0.2, 3.2, 6);
-  trunk.translate(0, 1.6, 0);
+  const trunk = new THREE.CylinderGeometry(0.14, 0.24, 4.8, 8);
+  trunk.translate(0, 2.4, 0);
+  displace(trunk, 0.035, 1.2);
   parts.push(colorize(trunk, 0x5a4632));
   const layers = [
-    [1.8, 2.1, 2.0, 0x1f4d2a],
-    [1.5, 2.0, 2.8, 0x24582f],
-    [1.2, 1.8, 3.5, 0x2a6335],
-    [0.9, 1.5, 4.1, 0x326d3b],
-    [0.55, 1.2, 4.6, 0x3a7742],
+    [1.95, 2.3, 2.0, 0x1f4d2a],
+    [1.65, 2.1, 2.8, 0x24582f],
+    [1.35, 1.9, 3.5, 0x2a6335],
+    [1.05, 1.6, 4.1, 0x326d3b],
+    [0.75, 1.3, 4.6, 0x3a7742],
+    [0.45, 1.0, 5.05, 0x42804a],
   ];
   for (const [r, h, y, c] of layers) {
-    const cone = new THREE.ConeGeometry(r, h, 7);
+    const cone = new THREE.ConeGeometry(r, h, 9);
     cone.translate(0, y, 0);
+    displace(cone, r * 0.07, 2.2);
     parts.push(colorize(cone, c));
   }
   return mergeParts(parts);
@@ -107,19 +171,22 @@ function makeConiferGeometry() {
 
 function makeBroadleafGeometry() {
   const parts = [];
-  const trunk = new THREE.CylinderGeometry(0.18, 0.28, 3.8, 7);
-  trunk.translate(0, 1.9, 0);
+  const trunk = new THREE.CylinderGeometry(0.2, 0.3, 4.2, 8);
+  trunk.translate(0, 2.1, 0);
+  displace(trunk, 0.04, 1.4);
   parts.push(colorize(trunk, 0x5b4636));
   const lobes = [
-    [1.7, 0, 4.3, 0, 1.0, 0.85, 1.0, 0x2f6b33],
-    [1.3, -1.2, 3.9, 0.4, 0.9, 0.8, 0.9, 0x37743a],
-    [1.25, 1.1, 4.0, -0.3, 0.9, 0.8, 0.9, 0x2b6330],
-    [1.0, 0.1, 4.9, 0.1, 0.8, 0.7, 0.8, 0x3d7a40],
+    [1.75, 0, 4.4, 0, 1.0, 0.85, 1.0, 0x2f6b33],
+    [1.4, -1.3, 4.0, 0.45, 0.9, 0.8, 0.9, 0x37743a],
+    [1.35, 1.2, 4.1, -0.4, 0.9, 0.8, 0.9, 0x2b6330],
+    [1.1, 0.2, 5.05, 0.2, 0.8, 0.7, 0.8, 0x3d7a40],
+    [0.85, -0.6, 4.75, -0.75, 0.75, 0.7, 0.75, 0x458147],
   ];
   for (const [r, x, y, z, sx, sy, sz, c] of lobes) {
-    const g = new THREE.IcosahedronGeometry(r, 0);
+    const g = new THREE.IcosahedronGeometry(r, 1);
     g.scale(sx, sy, sz);
     g.translate(x, y, z);
+    displace(g, r * 0.11, 2.4);
     parts.push(colorize(g, c));
   }
   return mergeParts(parts);
@@ -127,18 +194,21 @@ function makeBroadleafGeometry() {
 
 function makeYoungGeometry() {
   const parts = [];
-  const trunk = new THREE.CylinderGeometry(0.12, 0.2, 2.4, 6);
-  trunk.translate(0, 1.2, 0);
+  const trunk = new THREE.CylinderGeometry(0.14, 0.24, 3.0, 7);
+  trunk.translate(0, 1.5, 0);
+  displace(trunk, 0.03, 1.4);
   parts.push(colorize(trunk, 0x5b4636));
   const lobes = [
-    [1.1, 0, 2.8, 0, 1.0, 0.85, 1.0, 0x357038],
-    [0.9, -0.8, 2.5, 0.3, 0.9, 0.8, 0.9, 0x3d7a40],
-    [0.85, 0.8, 2.6, -0.2, 0.9, 0.8, 0.9, 0x2b6330],
+    [1.15, 0, 3.0, 0, 1.0, 0.85, 1.0, 0x357038],
+    [0.95, -0.85, 2.7, 0.3, 0.9, 0.8, 0.9, 0x3d7a40],
+    [0.9, 0.85, 2.8, -0.25, 0.9, 0.8, 0.9, 0x2b6330],
+    [0.75, -0.2, 3.35, 0.55, 0.8, 0.7, 0.8, 0x458147],
   ];
   for (const [r, x, y, z, sx, sy, sz, c] of lobes) {
-    const g = new THREE.IcosahedronGeometry(r, 0);
+    const g = new THREE.IcosahedronGeometry(r, 1);
     g.scale(sx, sy, sz);
     g.translate(x, y, z);
+    displace(g, r * 0.12, 2.6);
     parts.push(colorize(g, c));
   }
   return mergeParts(parts);
@@ -146,16 +216,18 @@ function makeYoungGeometry() {
 
 function makeBareGeometry() {
   const parts = [];
-  const trunk = new THREE.CylinderGeometry(0.14, 0.22, 4.0, 6);
-  trunk.translate(0, 2.0, 0);
+  const trunk = new THREE.CylinderGeometry(0.16, 0.26, 4.4, 7);
+  trunk.translate(0, 2.2, 0);
+  displace(trunk, 0.03, 1.3);
   parts.push(colorize(trunk, 0x5a4632));
-  for (let i = 0; i < 7; i++) {
-    const len = 1.6 + (i % 3) * 0.5;
-    const b = new THREE.CylinderGeometry(0.03, 0.06, len, 5);
+  for (let i = 0; i < 9; i++) {
+    const len = 1.5 + (i % 4) * 0.45;
+    const b = new THREE.CylinderGeometry(0.025, 0.055, len, 6);
     b.translate(0, len / 2, 0);
-    b.rotateZ((i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.25));
-    b.rotateY(i * 1.1);
-    b.translate(0, 3.0, 0);
+    b.rotateZ((i % 2 ? 1 : -1) * (0.55 + (i % 3) * 0.22));
+    b.rotateY(i * 1.15 + 0.4);
+    b.translate(0, 3.1, 0);
+    displace(b, 0.02, 2.0);
     parts.push(colorize(b, 0x5a4632));
   }
   return mergeParts(parts);
@@ -273,6 +345,7 @@ function addRoadMarkings(scene, roads) {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
+    mesh.name = "markings";
     scene.add(mesh);
   };
   add(groups.major, 0xd8bf72);
@@ -1454,10 +1527,10 @@ export async function createWorld(container) {
   const rand = makeRandom(11);
   const dummy = new THREE.Object3D();
   const species = [
-    { geo: makeConiferGeometry(), scale: [0.9, 1.6], name: "tree0" },
-    { geo: makeBroadleafGeometry(), scale: [0.9, 1.5], name: "tree1" },
-    { geo: makeYoungGeometry(), scale: [0.7, 1.1], name: "tree2" },
-    { geo: makeBareGeometry(), scale: [0.8, 1.4], name: "tree3" },
+    { geo: makeConiferGeometry(), scale: [0.9, 1.6], name: "tree0", leaves: true },
+    { geo: makeBroadleafGeometry(), scale: [0.9, 1.5], name: "tree1", leaves: true },
+    { geo: makeYoungGeometry(), scale: [0.7, 1.1], name: "tree2", leaves: true },
+    { geo: makeBareGeometry(), scale: [0.8, 1.4], name: "tree3", leaves: false },
   ];
   const buckets = species.map(() => []);
   const tints = species.map(() => []);
@@ -1472,13 +1545,21 @@ export async function createWorld(container) {
     dummy.rotation.y = rand() * Math.PI * 2;
     dummy.updateMatrix();
     buckets[idx].push(dummy.matrix.clone());
-    const b = 0.82 + rand() * 0.18;
-    tints[idx].push(b, b, b);
+    const tr = 0.9 + rand() * 0.12;
+    const tg = 0.92 + rand() * 0.1;
+    const tb = 0.78 + rand() * 0.12;
+    tints[idx].push(tr, tg, tb);
   }
 
-  const makeTree = (matrices, tintsArr, geo, name) => {
+  const leafTexture = makeLeafTexture();
+  const makeTree = (matrices, tintsArr, geo, name, leaves) => {
     if (!matrices.length) return;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true });
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.95,
+      vertexColors: true,
+      map: leaves ? leafTexture : null,
+    });
     const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     const c = new THREE.Color();
@@ -1495,7 +1576,7 @@ export async function createWorld(container) {
     scene.add(mesh);
     treeMeshes.push(mesh);
   };
-  species.forEach((sp, i) => makeTree(buckets[i], tints[i], sp.geo, sp.name));
+  species.forEach((sp, i) => makeTree(buckets[i], tints[i], sp.geo, sp.name, sp.leaves));
 
   const docksData = await fetch("assets/docks.placed.json").then((r) => r.json());
   const docks = new THREE.Group();
@@ -1633,8 +1714,8 @@ export async function createWorld(container) {
     if (qaMode === "road" && qaScooter) {
       const pos = qaScooter.position;
       const yaw = qaScooter.rotation.y;
-      const desired = new THREE.Vector3(pos.x - Math.sin(yaw) * 9, 2.2, pos.z - Math.cos(yaw) * 9);
-      const lookAt = new THREE.Vector3(pos.x + Math.sin(yaw) * 30, 1.2, pos.z + Math.cos(yaw) * 30);
+      const desired = new THREE.Vector3(pos.x - Math.sin(yaw) * 7, 2.0, pos.z - Math.cos(yaw) * 7);
+      const lookAt = new THREE.Vector3(pos.x + Math.sin(yaw) * 26, 1.2, pos.z + Math.cos(yaw) * 26);
       const origin = new THREE.Vector3(pos.x, 1.2, pos.z);
       const dir = desired.clone().sub(origin);
       const dist = dir.length();
@@ -1646,15 +1727,19 @@ export async function createWorld(container) {
         desired.copy(origin).addScaledVector(dir, Math.max(4, hit.distance - 1.2));
         desired.y = Math.max(1.8, desired.y);
       }
-      camera.fov = 60;
+      camera.fov = 65;
       camera.updateProjectionMatrix();
       camera.position.copy(desired);
       camera.lookAt(lookAt);
     } else if (qaMode === "trees" && qaTree) {
       const c = qaTree;
-      const camPos = new THREE.Vector3(c.x + Math.cos(0.8) * 4.5, 2.4, c.z + Math.sin(0.8) * 4.5);
+      const camPos = new THREE.Vector3(
+        c.x + Math.cos(TREE_CAM_ANGLE) * (c.camDist || TREE_CAM_OFFSET),
+        TREE_CAM_Y,
+        c.z + Math.sin(TREE_CAM_ANGLE) * (c.camDist || TREE_CAM_OFFSET)
+      );
       const lookAt = new THREE.Vector3(c.x, c.height * 0.55, c.z);
-      camera.fov = 38;
+      camera.fov = TREE_CAM_FOV;
       camera.updateProjectionMatrix();
       camera.position.copy(camPos);
       camera.lookAt(lookAt);
@@ -1686,15 +1771,20 @@ export async function createWorld(container) {
           scale: s.x,
           name,
           height: (TREE_HEIGHT[name] || 5) * s.x,
+          camDist: Math.max(3.6, Math.min(7.5, ((TREE_HEIGHT[name] || 5) * s.x) * 0.85)),
           d,
         });
       }
     }
     candidates.sort((a, b) => a.d - b.d);
-    const offset = new THREE.Vector3(Math.cos(0.8) * 4.5, 0, Math.sin(0.8) * 4.5);
     const ray = new THREE.Raycaster();
     for (const c of candidates) {
-      const camPos = new THREE.Vector3(c.x + offset.x, 2.4, c.z + offset.z);
+      const offset = new THREE.Vector3(
+        Math.cos(TREE_CAM_ANGLE) * c.camDist,
+        0,
+        Math.sin(TREE_CAM_ANGLE) * c.camDist
+      );
+      const camPos = new THREE.Vector3(c.x + offset.x, TREE_CAM_Y, c.z + offset.z);
       const target = new THREE.Vector3(c.x, c.height * 0.55, c.z);
       ray.set(camPos, target.sub(camPos).normalize());
       ray.far = camPos.distanceTo(target) - 0.6;
@@ -1739,18 +1829,27 @@ export async function createWorld(container) {
   });
 
   const LITE = new URLSearchParams(location.search).has("lite");
+  const QA = new URLSearchParams(location.search).has("qa");
   const KEEP_LITE = new Set([
     "storefronts", "awnings", "canopies", "antennas", "tanks", "antennaLights",
     "pedestrians", "pedestrianHeads", "streetLights", "lampHeads", "buoys",
     "curbs", "edgeLines", "foam", "signs", "crosswalks",
-    "benches", "busStops", "trashCans", "manholes",
+    "benches", "busStops", "trashCans", "manholes", "markings",
   ]);
   function applyLite() {
     if (!LITE) return;
+    const hideLayer = (o) => o.isInstancedMesh && !o.name.startsWith("tree") && !KEEP_LITE.has(o.name);
+    if (QA) {
+      // inspection mode: keep shadows and full pixel ratio; only drop the heaviest legacy layers
+      scene.traverse((o) => {
+        if (hideLayer(o)) o.visible = false;
+      });
+      return;
+    }
     renderer.setPixelRatio(0.5);
     renderer.shadowMap.enabled = false;
     scene.traverse((o) => {
-      if (o.isInstancedMesh && !o.name.startsWith("tree") && !KEEP_LITE.has(o.name)) o.visible = false;
+      if (hideLayer(o)) o.visible = false;
       if (o.isLight) o.castShadow = false;
       if (o.material) {
         o.material.castShadow = false;
