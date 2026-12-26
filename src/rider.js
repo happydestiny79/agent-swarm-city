@@ -133,6 +133,7 @@ export async function startRide() {
     pause: $("pause"),
     reset: $("reset"),
     view: $("view"),
+    time: $("time"),
     ghost: $("ghost"),
     share: $("share"),
     snap: $("snap"),
@@ -330,6 +331,15 @@ export async function startRide() {
     last = performance.now();
   });
   el.ghost.addEventListener("change", () => world.setGhostVisible(el.ghost.checked));
+  const TIME_LABELS = ["Day", "Dusk", "Night"];
+  function cycleTime() {
+    const next = (world.getTime() + 1) % 3;
+    const mode = world.setTime(next);
+    el.time.textContent = `Time: ${TIME_LABELS[mode]}`;
+    showToast(`Time: ${TIME_LABELS[mode]}`);
+  }
+  el.time.addEventListener("click", cycleTime);
+  el.time.textContent = `Time: ${TIME_LABELS[world.getTime()]}`;
   el.view.addEventListener("click", () => {
     overview = !overview;
     world.setOverview(overview);
