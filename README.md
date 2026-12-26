@@ -39,9 +39,14 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 ## What you see
 
 - Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
-- Sidewalks and curb edge lines along the streets; instanced roof parapets, rooftop units and doors on the 454 footprints, with varied building colors; a sun disc, foam at the waterline, and bobbing boats.
+- Raised sidewalks (0.06 m) with concrete texture and curbs; storefronts, awnings and canopies on low buildings; antennas and water tanks on tall roofs; 420 pedestrians, 700 streetlights, 80 buoys, and 16 sailboats.
+- Instanced roof parapets, rooftop units and doors on the 454 footprints, with varied building colors; a sun disc, foam at the waterline, and bobbing boats.
 - Dashed center markings on drivable roads, instanced windows across the 454 footprints (about 49k windows), two tree types for the 8,352 trees, dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
 - A camera collision ray keeps the chase cam out of buildings; drag to orbit and scroll to zoom.
+
+## Performance
+
+The default scene is the full detail set. On slower devices append `?lite=1` to the URL: it drops the heaviest legacy instanced layers (windows/trees/markings) and disables shadows/retina scaling, while keeping the new street-level details and the ride.
 
 ## Browser build
 

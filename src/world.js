@@ -137,7 +137,19 @@ function makeBoat() {
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 7, 6), mastMat);
   mast.position.set(0, 5.0, 0.5);
   mast.castShadow = true;
-  group.add(hull, cabin, mast);
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0);
+  sailShape.lineTo(3.4, 0);
+  sailShape.lineTo(0, 3.4);
+  sailShape.closePath();
+  const sailGeo = new THREE.ShapeGeometry(sailShape);
+  const sail = new THREE.Mesh(
+    sailGeo,
+    new THREE.MeshStandardMaterial({ color: 0xf2efe4, roughness: 0.9, side: THREE.DoubleSide })
+  );
+  sail.position.set(0, 3.4, 0.5);
+  sail.castShadow = true;
+  group.add(hull, cabin, mast, sail);
   return group;
 }
 
@@ -264,13 +276,49 @@ function addBuildingWindows(scene, buildings, rand) {
 }
 
 
+
+function makeConcreteTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#b8b4a7";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const g = 150 + Math.random() * 40;
+    ctx.fillStyle = `rgba(${g - 18}, ${g - 20}, ${g - 34}, ${0.08 + Math.random() * 0.14})`;
+    ctx.fillRect(x, y, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5);
+  }
+  ctx.strokeStyle = "rgba(92, 88, 78, 0.35)";
+  ctx.lineWidth = 2;
+  for (const v of [0, 64, 128, 192]) {
+    ctx.beginPath();
+    ctx.moveTo(v, 0);
+    ctx.lineTo(v, 256);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, v);
+    ctx.lineTo(256, v);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function addSidewalks(scene, roads) {
   const classes = new Set([
     "primary", "primary_link", "secondary", "secondary_link", "tertiary",
     "tertiary_link", "residential", "unclassified", "living_street", "service",
   ]);
   const positions = [];
+  const uvs = [];
   const indices = [];
+  const curbMatrices = [];
+  const curbDummy = new THREE.Object3D();
   let offset = 0;
 
   for (const road of roads) {
@@ -298,9 +346,20 @@ function addSidewalks(scene, roads) {
         const o2x = x2 + nx * outer * side;
         const o2z = z2 + nz * outer * side;
         const base = offset;
-        positions.push(i1x, 0.018, i1z, o1x, 0.018, o1z, o2x, 0.018, o2z, i2x, 0.018, i2z);
+        positions.push(i1x, 0.06, i1z, o1x, 0.06, o1z, o2x, 0.06, o2z, i2x, 0.06, i2z);
+        uvs.push(i1x / 8, i1z / 8, o1x / 8, o1z / 8, o2x / 8, o2z / 8, i2x / 8, i2z / 8);
         indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
         offset += 4;
+
+        curbDummy.position.set(
+          (x1 + x2) / 2 + nx * (half + 0.05) * side,
+          0.045,
+          (z1 + z2) / 2 + nz * (half + 0.05) * side
+        );
+        curbDummy.scale.set(0.16, 0.04, len);
+        curbDummy.rotation.y = Math.atan2(dx, dz);
+        curbDummy.updateMatrix();
+        curbMatrices.push(curbDummy.matrix.clone());
       }
     }
   }
@@ -308,15 +367,35 @@ function addSidewalks(scene, roads) {
   if (!positions.length) return;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(
     geo,
-    new THREE.MeshStandardMaterial({ color: 0xb8b5aa, roughness: 0.95, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({
+      map: makeConcreteTexture(),
+      color: 0xffffff,
+      roughness: 0.95,
+      side: THREE.DoubleSide,
+    })
   );
   mesh.name = "sidewalks";
   mesh.receiveShadow = true;
   scene.add(mesh);
+
+  if (curbMatrices.length) {
+    const curbs = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xcfcabb, roughness: 0.9 }),
+      curbMatrices.length
+    );
+    curbMatrices.forEach((m, i) => curbs.setMatrixAt(i, m));
+    curbs.instanceMatrix.needsUpdate = true;
+    curbs.name = "curbs";
+    curbs.receiveShadow = true;
+    curbs.frustumCulled = false;
+    scene.add(curbs);
+  }
 }
 
 function addEdgeLines(scene, roads) {
@@ -368,6 +447,15 @@ function addBuildingRoofDetails(scene, buildings, rand) {
   const doors = [];
   const roofColors = [];
   const doorColors = [];
+  const storefronts = [];
+  const awnings = [];
+  const canopies = [];
+  const antennas = [];
+  const tanks = [];
+  const antennaLights = [];
+  const awningColors = [];
+  const canopyColors = [];
+  const tankColors = [];
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
 
@@ -440,6 +528,50 @@ function addBuildingRoofDetails(scene, buildings, rand) {
       }
     }
 
+    if (longest && b.height > 5 && b.height < 18 && longest.len > 3) {
+      const sw = Math.min(6, Math.max(2.5, longest.len * 0.3));
+      const addStorefront = (t) => {
+        dummy.position.set(
+          longest.x1 + (longest.x2 - longest.x1) * t + longest.nx * 0.10,
+          1.5,
+          longest.z1 + (longest.z2 - longest.z1) * t + longest.nz * 0.10
+        );
+        dummy.scale.set(sw, 2.4, 0.12);
+        dummy.rotation.set(0, Math.atan2(-longest.dz, longest.dx), 0);
+        dummy.updateMatrix();
+        storefronts.push(dummy.matrix.clone());
+      };
+      addStorefront(0.25);
+      addStorefront(0.75);
+
+      const awningY = Math.min(3.4, b.height - 0.6);
+      dummy.position.set(
+        (longest.x1 + longest.x2) / 2 + longest.nx * 0.65,
+        awningY,
+        (longest.z1 + longest.z2) / 2 + longest.nz * 0.65
+      );
+      dummy.scale.set(sw + 0.8, 0.14, 1.25);
+      dummy.rotation.set(0, Math.atan2(-longest.dz, longest.dx), 0);
+      dummy.updateMatrix();
+      awnings.push(dummy.matrix.clone());
+      tint.setHex([0xc94f3d, 0x2f6f8f, 0xd9a441, 0x5b7d4a, 0xd8d2c4][Math.floor(rand() * 5)]);
+      awningColors.push(tint.r, tint.g, tint.b);
+
+      if (b.height > 8 && longest.len > 4) {
+        dummy.position.set(
+          (longest.x1 + longest.x2) / 2 + longest.nx * 0.70,
+          3.6,
+          (longest.z1 + longest.z2) / 2 + longest.nz * 0.70
+        );
+        dummy.scale.set(3.0, 0.16, 1.4);
+        dummy.rotation.set(0, Math.atan2(-longest.dz, longest.dx), 0);
+        dummy.updateMatrix();
+        canopies.push(dummy.matrix.clone());
+        tint.setHex(rand() < 0.5 ? 0x8d887d : 0x6f6a60);
+        canopyColors.push(tint.r, tint.g, tint.b);
+      }
+    }
+
     if (Math.max(maxX - minX, maxZ - minZ) > 12 || b.height > 18) {
       const units = 1 + Math.floor(rand() * 3);
       for (let u = 0; u < units; u++) {
@@ -458,11 +590,43 @@ function addBuildingRoofDetails(scene, buildings, rand) {
         roofColors.push(tint.r, tint.g, tint.b);
       }
     }
+
+    if (b.height > 35 && rand() < 0.6) {
+      const h = 8 + rand() * 14;
+      const x = minX + 2 + rand() * Math.max(1, maxX - minX - 4);
+      const z = minZ + 2 + rand() * Math.max(1, maxZ - minZ - 4);
+      if (!pointInPolygon(x, z, pts)) continue;
+      dummy.position.set(x, b.height + h / 2, z);
+      dummy.scale.set(0.12, h, 0.12);
+      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+      dummy.updateMatrix();
+      antennas.push(dummy.matrix.clone());
+      dummy.position.set(x, b.height + h + 0.35, z);
+      dummy.scale.set(0.42, 0.42, 0.42);
+      dummy.updateMatrix();
+      antennaLights.push(dummy.matrix.clone());
+    }
+
+    if (b.height > 22 && rand() < 0.35) {
+      const r = 2 + rand() * 2.5;
+      const h = 3 + rand() * 2;
+      const x = minX + 2 + rand() * Math.max(1, maxX - minX - 4);
+      const z = minZ + 2 + rand() * Math.max(1, maxZ - minZ - 4);
+      if (!pointInPolygon(x, z, pts)) continue;
+      dummy.position.set(x, b.height + h / 2, z);
+      dummy.scale.set(r, h, r);
+      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+      dummy.updateMatrix();
+      tanks.push(dummy.matrix.clone());
+      tint.setHex(rand() < 0.5 ? 0xd8d2c4 : 0x9aa0a6);
+      tankColors.push(tint.r, tint.g, tint.b);
+    }
   }
 
-  const add = (matrices, colors, material, name) => {
+  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
+  const add = (matrices, colors, material, name, geo = new THREE.BoxGeometry(1, 1, 1)) => {
     if (!matrices.length) return;
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, matrices.length);
+    const mesh = new THREE.InstancedMesh(geo, material, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     if (colors) {
       const c = new THREE.Color();
@@ -483,6 +647,12 @@ function addBuildingRoofDetails(scene, buildings, rand) {
   add(parapets, null, new THREE.MeshStandardMaterial({ color: 0x8d887d, roughness: 0.95 }), "parapets");
   add(roof, roofColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.4 }), "roofUnits");
   add(doors, doorColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }), "doors");
+  add(storefronts, null, new THREE.MeshStandardMaterial({ color: 0x2b3a3e, roughness: 0.15, metalness: 0.2 }), "storefronts");
+  add(awnings, awningColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), "awnings");
+  add(canopies, canopyColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), "canopies");
+  add(antennas, null, new THREE.MeshStandardMaterial({ color: 0x4a4d50, roughness: 0.6, metalness: 0.6 }), "antennas", cylGeo);
+  add(tanks, tankColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), "tanks", cylGeo);
+  add(antennaLights, null, new THREE.MeshBasicMaterial({ color: 0xff4444 }), "antennaLights");
 }
 
 function makeSunTexture() {
@@ -591,6 +761,232 @@ function addFoam(scene, tile, docksData, rand) {
   matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
   mesh.name = "foam";
   mesh.instanceMatrix.needsUpdate = true;
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+}
+
+
+function addPedestrians(scene, roads, buildings, rand) {
+  const classes = new Set([
+    "primary", "primary_link", "secondary", "secondary_link", "tertiary",
+    "tertiary_link", "residential", "unclassified", "living_street", "service",
+  ]);
+  const bodyGeo = new THREE.CapsuleGeometry(0.18, 0.72, 4, 8);
+  bodyGeo.translate(0, 0.92, 0);
+  const headGeo = new THREE.SphereGeometry(0.16, 8, 6);
+  headGeo.translate(0, 1.62, 0);
+  const bodyMatrices = [];
+  const headMatrices = [];
+  const bodyColors = [];
+  const headColors = [];
+  const shirt = [0xd9d2c4, 0x2f6f8f, 0xc94f3d, 0x5b7d4a, 0xd9a441, 0x6b5a47, 0x8b8f92, 0xb8453a];
+  const skin = [0xe0b08a, 0xc68b5e, 0x8d5a3b, 0xf0c8a8, 0x5a3a2a];
+  const tint = new THREE.Color();
+  const dummy = new THREE.Object3D();
+  let placed = 0;
+
+  for (const road of roads) {
+    if (!road.drivable || !classes.has(road.class)) continue;
+    const half = (roadWidth(road.class) * 0.92) / 2;
+    for (let i = 0; i < road.coords.length - 1 && placed < 420; i++) {
+      const [x1, z1] = road.coords[i];
+      const [x2, z2] = road.coords[i + 1];
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 2) continue;
+      const nx = -dz / len;
+      const nz = dx / len;
+      const steps = Math.max(1, Math.floor(len / 16));
+      for (let st = 0; st < steps && placed < 420; st++) {
+        const side = placed % 2 ? 1 : -1;
+        const t = (st + 0.5) / steps + (rand() - 0.5) * 0.18;
+        const offset = half + 0.8 + rand() * 1.0;
+        const x = x1 + dx * t + nx * offset * side;
+        const z = z1 + dz * t + nz * offset * side;
+        let inBuilding = false;
+        for (const b of buildings) {
+          if (b.coords && pointInPolygon(x, z, b.coords)) {
+            inBuilding = true;
+            break;
+          }
+        }
+        if (inBuilding) continue;
+        const yaw = Math.atan2(dx, dz) + (side > 0 ? 0 : Math.PI) + (rand() - 0.5) * 0.7;
+        const sc = 0.9 + rand() * 0.25;
+        dummy.position.set(x, 0, z);
+        dummy.rotation.y = yaw;
+        dummy.scale.setScalar(sc);
+        dummy.updateMatrix();
+        const m = dummy.matrix.clone();
+        bodyMatrices.push(m);
+        headMatrices.push(m);
+        tint.setHex(shirt[Math.floor(rand() * shirt.length)]);
+        bodyColors.push(tint.r, tint.g, tint.b);
+        tint.setHex(skin[Math.floor(rand() * skin.length)]);
+        headColors.push(tint.r, tint.g, tint.b);
+        placed++;
+      }
+    }
+  }
+
+  const make = (matrices, colors, material, name, geo) => {
+    if (!matrices.length) return;
+    const mesh = new THREE.InstancedMesh(geo, material, matrices.length);
+    matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+    const c = new THREE.Color();
+    matrices.forEach((_, i) => {
+      c.setRGB(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+      mesh.setColorAt(i, c);
+    });
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  };
+
+  make(bodyMatrices, bodyColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), "pedestrians", bodyGeo);
+  make(headMatrices, headColors, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }), "pedestrianHeads", headGeo);
+}
+
+function addStreetLights(scene, roads, buildings, rand) {
+  const classes = new Set([
+    "primary", "secondary", "tertiary", "residential", "unclassified", "living_street",
+  ]);
+  const poleGeo = new THREE.CylinderGeometry(0.07, 0.09, 4.6, 6);
+  poleGeo.translate(0, 2.3, 0);
+  const headGeo = new THREE.BoxGeometry(0.42, 0.14, 0.62);
+  const poleMatrices = [];
+  const headMatrices = [];
+  const dummy = new THREE.Object3D();
+  let placed = 0;
+
+  for (const road of roads) {
+    if (!road.drivable || !classes.has(road.class)) continue;
+    const half = (roadWidth(road.class) * 0.92) / 2;
+    for (let i = 0; i < road.coords.length - 1 && placed < 700; i++) {
+      const [x1, z1] = road.coords[i];
+      const [x2, z2] = road.coords[i + 1];
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 2) continue;
+      const nx = -dz / len;
+      const nz = dx / len;
+      const steps = Math.max(1, Math.floor(len / 35));
+      for (let st = 0; st < steps && placed < 700; st++) {
+        const side = (placed + st) % 2 ? 1 : -1;
+        const t = (st + 0.5) / steps;
+        const offset = half + 1.2;
+        const x = x1 + dx * t + nx * offset * side;
+        const z = z1 + dz * t + nz * offset * side;
+        let inBuilding = false;
+        for (const b of buildings) {
+          if (b.coords && pointInPolygon(x, z, b.coords)) {
+            inBuilding = true;
+            break;
+          }
+        }
+        if (inBuilding) continue;
+        dummy.position.set(x, 0, z);
+        dummy.rotation.y = Math.atan2(dx, dz);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        poleMatrices.push(dummy.matrix.clone());
+        dummy.position.y = 4.55;
+        dummy.updateMatrix();
+        headMatrices.push(dummy.matrix.clone());
+        placed++;
+      }
+    }
+  }
+
+  const make = (matrices, geo, material, name) => {
+    if (!matrices.length) return;
+    const mesh = new THREE.InstancedMesh(geo, material, matrices.length);
+    matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  };
+
+  make(poleMatrices, poleGeo, new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.65, metalness: 0.5 }), "streetLights");
+  make(headMatrices, headGeo, new THREE.MeshStandardMaterial({
+    color: 0xffe2b0,
+    emissive: 0xffb45e,
+    emissiveIntensity: 0.7,
+    roughness: 0.5,
+  }), "lampHeads");
+}
+
+function addBuoys(scene, tile, docksData, rand) {
+  const geo = new THREE.ConeGeometry(0.18, 0.9, 6);
+  geo.translate(0, 0.45, 0);
+  const matrices = [];
+  const colors = [];
+  const dummy = new THREE.Object3D();
+  const tint = new THREE.Color();
+
+  for (const w of tile.waters) {
+    let minX = Infinity;
+    let minZ = Infinity;
+    let maxX = -Infinity;
+    let maxZ = -Infinity;
+    for (const [x, z] of w.coords) {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z);
+      maxZ = Math.max(maxZ, z);
+    }
+    let attempts = 0;
+    while (matrices.length < 80 && attempts < 500) {
+      attempts++;
+      const x = minX + rand() * (maxX - minX);
+      const z = minZ + rand() * (maxZ - minZ);
+      if (!pointInPolygon(x, z, w.coords)) continue;
+      let near = false;
+      for (const dock of docksData.docks) {
+        const dx = x - dock.x;
+        const dz = z - dock.z;
+        if (dx * dx + dz * dz < Math.pow((dock.w + dock.d) / 2 + 3, 2)) {
+          near = true;
+          break;
+        }
+      }
+      if (near) continue;
+      dummy.position.set(x, 0.55, z);
+      dummy.scale.setScalar(0.9 + rand() * 0.5);
+      dummy.rotation.y = rand() * Math.PI * 2;
+      dummy.updateMatrix();
+      matrices.push(dummy.matrix.clone());
+      tint.setHex(rand() < 0.5 ? 0xd94f3d : 0x3f8f6a);
+      colors.push(tint.r, tint.g, tint.b);
+    }
+  }
+
+  if (!matrices.length) return;
+  const mesh = new THREE.InstancedMesh(
+    geo,
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }),
+    matrices.length
+  );
+  matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+  const c = new THREE.Color();
+  matrices.forEach((_, i) => {
+    c.setRGB(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+    mesh.setColorAt(i, c);
+  });
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.name = "buoys";
   mesh.frustumCulled = false;
   scene.add(mesh);
 }
@@ -734,6 +1130,8 @@ export async function createWorld(container) {
   addRoadMarkings(scene, tile.roads);
   addSidewalks(scene, tile.roads);
   addEdgeLines(scene, tile.roads);
+  addPedestrians(scene, tile.roads, tile.buildings, makeRandom(31415));
+  addStreetLights(scene, tile.roads, tile.buildings, makeRandom(2718));
 
   const treesData = await fetch("assets/trees.json").then((r) => r.json());
   const rand = makeRandom(11);
@@ -778,7 +1176,7 @@ export async function createWorld(container) {
 
   const boats = new THREE.Group();
   boats.name = "boats";
-  docksData.docks.slice(0, 10).forEach((dock, i) => {
+  docksData.docks.slice(0, 16).forEach((dock, i) => {
     const boat = makeBoat();
     const side = i % 2 ? 1 : -1;
     const off = dock.w / 2 + 3.5;
@@ -794,6 +1192,7 @@ export async function createWorld(container) {
   });
   scene.add(boats);
   addFoam(scene, tile, docksData, makeRandom(99));
+  addBuoys(scene, tile, docksData, makeRandom(808));
 
   const routeData = await fetch("assets/route.json").then((r) => r.json());
   const routePoints = routeData.route.map(([x, z]) => new THREE.Vector3(x, 0.09, z));
@@ -915,6 +1314,27 @@ export async function createWorld(container) {
   docks.traverse((o) => {
     if (o.isMesh) pickMeshes.push(o);
   });
+
+  const LITE = new URLSearchParams(location.search).has("lite");
+  const KEEP_LITE = new Set([
+    "storefronts", "awnings", "canopies", "antennas", "tanks", "antennaLights",
+    "pedestrians", "pedestrianHeads", "streetLights", "lampHeads", "buoys",
+    "curbs", "edgeLines", "foam",
+  ]);
+  function applyLite() {
+    if (!LITE) return;
+    renderer.setPixelRatio(0.5);
+    renderer.shadowMap.enabled = false;
+    scene.traverse((o) => {
+      if (o.isInstancedMesh && !KEEP_LITE.has(o.name)) o.visible = false;
+      if (o.isLight) o.castShadow = false;
+      if (o.material) {
+        o.material.castShadow = false;
+        o.material.receiveShadow = false;
+      }
+    });
+  }
+  applyLite();
 
   return {
     scene,
