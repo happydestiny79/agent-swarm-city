@@ -233,6 +233,75 @@ function makeBareGeometry() {
   return mergeParts(parts);
 }
 
+function makePalmGeometry() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.14, 0.24, 8, 7, 12);
+  trunk.translate(0, 4, 0);
+  const tp = trunk.attributes.position;
+  for (let i = 0; i < tp.count; i++) {
+    const y = tp.getY(i);
+    const t = Math.max(0, y / 8);
+    tp.setXYZ(
+      i,
+      tp.getX(i) + Math.sin(t * 2.4) * 0.55 * t,
+      y,
+      tp.getZ(i) + Math.cos(t * 1.9) * 0.35 * t
+    );
+  }
+  trunk.computeVertexNormals();
+  parts.push(colorize(trunk, 0x6b5138));
+
+  const frondCount = 13;
+  for (let i = 0; i < frondCount; i++) {
+    const a = (i / frondCount) * Math.PI * 2 + 0.35;
+    const len = 4.0 + ((i * 37) % 11) * 0.3;
+    const width = 0.2 + ((i * 13) % 7) * 0.035;
+    const droop = 1.0 + (i % 4) * 0.22;
+    const segs = 4;
+    const positions = [];
+    const uvs = [];
+    const colors = [];
+    const indices = [];
+    const base = new THREE.Color(0x2f6b33);
+    const tint = 0.88 + ((i % 5) * 0.06);
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs;
+      const along = t * len;
+      const w = width * Math.sin(Math.PI * (0.12 + 0.88 * t)) * (1 - t * 0.35);
+      const y = 8 - Math.sin(t * Math.PI) * droop * 0.55 - t * droop * 0.75;
+      const cx = Math.cos(a) * 0.55 + Math.sin(a) * along;
+      const cz = Math.sin(a) * 0.55 + Math.cos(a) * along;
+      const sideX = -Math.sin(a) * 0.9;
+      const sideZ = Math.cos(a) * 0.9;
+      positions.push(cx - sideX * w, y, cz - sideZ * w);
+      positions.push(cx + sideX * w, y, cz + sideZ * w);
+      uvs.push(t * 2, 0, t * 2, 1);
+      const r = base.r * tint;
+      const g = base.g * tint;
+      const b = base.b * tint;
+      colors.push(r, g, b, r, g, b);
+      if (s < segs) {
+        const b0 = s * 2;
+        indices.push(b0, b0 + 2, b0 + 1, b0 + 1, b0 + 2, b0 + 3);
+      }
+    }
+    const frond = new THREE.BufferGeometry();
+    frond.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    frond.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    frond.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    frond.setIndex(indices);
+    frond.computeVertexNormals();
+    parts.push(frond);
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.IcosahedronGeometry(0.22, 0);
+    c.translate(Math.cos(i * 1.7) * 0.55, 7.9, Math.sin(i * 1.7) * 0.55);
+    parts.push(colorize(c, 0x6b4a2f));
+  }
+  return mergeParts(parts);
+}
+
 function makeDock(dock) {
   const group = new THREE.Group();
   const wood = new THREE.MeshStandardMaterial({ color: 0x6b5a47, roughness: 0.9 });
@@ -1614,7 +1683,7 @@ export async function createWorld(container) {
   const rand = makeRandom(11);
   const dummy = new THREE.Object3D();
   const species = [
-    { geo: makeConiferGeometry(), scale: [0.9, 1.6], name: "tree0", leaves: true },
+    { geo: makePalmGeometry(), scale: [0.9, 1.4], name: "tree4", leaves: true },
     { geo: makeBroadleafGeometry(), scale: [0.9, 1.5], name: "tree1", leaves: true },
     { geo: makeYoungGeometry(), scale: [0.7, 1.1], name: "tree2", leaves: true },
     { geo: makeBareGeometry(), scale: [0.8, 1.4], name: "tree3", leaves: false },
@@ -1625,7 +1694,7 @@ export async function createWorld(container) {
   for (const row of treesData.rows) {
     dummy.position.set(row.x, 0, row.z);
     const h = hash01(row.x, row.z, 17);
-    const idx = h < 0.40 ? 0 : h < 0.74 ? 1 : h < 0.86 ? 2 : 3;
+    const idx = h < 0.55 ? 0 : h < 0.78 ? 1 : h < 0.90 ? 2 : 3;
     const sp = species[idx];
     const s = sp.scale[0] + rand() * (sp.scale[1] - sp.scale[0]);
     dummy.scale.setScalar(s);
@@ -1836,7 +1905,7 @@ export async function createWorld(container) {
     }
   }
 
-  const TREE_HEIGHT = { tree0: 6.5, tree1: 5.0, tree2: 3.4, tree3: 5.5 };
+  const TREE_HEIGHT = { tree1: 5.0, tree2: 3.4, tree3: 5.5, tree4: 9.0 };
 
   function findTreeNear(x, z, maxDist = 1000, species = null) {
     const candidates = [];

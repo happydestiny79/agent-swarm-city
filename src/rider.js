@@ -238,11 +238,11 @@ export async function startRide() {
 
   const qaParam = new URLSearchParams(location.search).get("qa");
   const treeSpecies =
-    qaParam === "trees" ? "tree0" :
+    qaParam === "trees" || qaParam === "palm" ? "tree4" :
     qaParam === "broadleaf" ? "tree1" :
     qaParam === "young" ? "tree2" :
     qaParam === "bare" ? "tree3" : null;
-  const qaTreeMode = qaParam === "trees" || qaParam === "broadleaf" || qaParam === "young" || qaParam === "bare";
+  const qaTreeMode = qaParam === "trees" || qaParam === "palm" || qaParam === "broadleaf" || qaParam === "young" || qaParam === "bare";
   if (qaParam) {
     document.body.classList.add("qa");
     world.setGhostVisible(false);
