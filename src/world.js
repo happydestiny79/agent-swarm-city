@@ -2151,6 +2151,11 @@ export async function createWorld(container) {
     setGhostVisible(v) {
       routeLine.visible = v;
     },
+    capture(target, look) {
+      updateCamera(0, target, look);
+      renderer.render(scene, camera);
+      return renderer.domElement;
+    },
     updateCamera,
     render(dt, target, look) {
       updateCamera(dt, target, look);
