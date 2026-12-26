@@ -75,6 +75,9 @@
     "drivableRoads": 207,
     "buildings": 1444,
     "piers": 0,
-    "waters": 1
+    "waters": 1,
+    "landuse": 116,
+    "railway": 0,
+    "amenities": 49
   }
 }

@@ -373,6 +373,114 @@ function makeBoat() {
   return group;
 }
 
+function makeFerry() {
+  const group = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xd9d3c5, roughness: 0.55 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f6f8f, roughness: 0.6 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.8 });
+  const hull = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    hullMat
+  );
+  hull.scale.set(3.2, 1.2, 6.5);
+  hull.position.y = 0.9;
+  hull.castShadow = true;
+  hull.receiveShadow = true;
+  group.add(hull);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 11.0), trimMat);
+  deck.position.y = 1.45;
+  deck.castShadow = true;
+  deck.receiveShadow = true;
+  group.add(deck);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.0, 6.0), cabinMat);
+  cabin.position.set(0, 2.9, -0.8);
+  cabin.castShadow = true;
+  cabin.receiveShadow = true;
+  group.add(cabin);
+  const funnel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.4, 2.2, 6),
+    new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.8 })
+  );
+  funnel.position.set(0, 4.8, 2.0);
+  funnel.castShadow = true;
+  group.add(funnel);
+  const lightMat = new THREE.MeshStandardMaterial({
+    color: 0xffd27a,
+    emissive: 0xff9a3c,
+    emissiveIntensity: 0.6,
+  });
+  for (const z of [5.2, -5.2]) {
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), lightMat);
+    light.position.set(0, 1.6, z);
+    group.add(light);
+  }
+  return group;
+}
+
+function makeTug() {
+  const group = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xb85a3a, roughness: 0.6 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.8 });
+  const hull = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    hullMat
+  );
+  hull.scale.set(1.9, 1.0, 4.2);
+  hull.position.y = 0.8;
+  hull.castShadow = true;
+  hull.receiveShadow = true;
+  group.add(hull);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 7.0), hullMat);
+  deck.position.y = 1.3;
+  deck.castShadow = true;
+  deck.receiveShadow = true;
+  group.add(deck);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 3.0), cabinMat);
+  cabin.position.set(0, 2.2, -0.4);
+  cabin.castShadow = true;
+  group.add(cabin);
+  const funnel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.24, 1.6, 6),
+    new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.8 })
+  );
+  funnel.position.set(0, 3.4, 1.2);
+  funnel.castShadow = true;
+  group.add(funnel);
+  return group;
+}
+
+function makeBarge() {
+  const group = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x8a7a63, roughness: 0.9 });
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x6f5a45, roughness: 0.95 });
+  const cargoMat = new THREE.MeshStandardMaterial({ color: 0x9a8a70, roughness: 0.9 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.8 });
+  const hull = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    hullMat
+  );
+  hull.scale.set(4.2, 1.0, 7.5);
+  hull.position.y = 0.8;
+  hull.castShadow = true;
+  hull.receiveShadow = true;
+  group.add(hull);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.3, 14.0), deckMat);
+  deck.position.y = 1.4;
+  deck.castShadow = true;
+  deck.receiveShadow = true;
+  group.add(deck);
+  const cargo = new THREE.Mesh(new THREE.BoxGeometry(7.0, 2.2, 12.0), cargoMat);
+  cargo.position.set(0, 2.6, 0);
+  cargo.castShadow = true;
+  cargo.receiveShadow = true;
+  group.add(cargo);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, 2.5), cabinMat);
+  cabin.position.set(0, 3.6, -4.5);
+  cabin.castShadow = true;
+  group.add(cabin);
+  return group;
+}
+
 function addRoadMarkings(scene, roads) {
   const dashGeo = new THREE.BoxGeometry(1, 1, 1);
   const groups = { major: [], minor: [] };
@@ -1361,6 +1469,134 @@ function addBuoys(scene, tile, docksData, rand) {
 }
 
 
+function ribbonGeometry(coords, width, y) {
+  const pos = [], uv = [], idx = [];
+  let offset = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [x1, z1] = coords[i], [x2, z2] = coords[i + 1];
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+    if (len < 0.05) continue;
+    const nx = (-dz / len) * (width / 2), nz = (dx / len) * (width / 2);
+    const A = [x1 + nx, y, z1 + nz], B = [x1 - nx, y, z1 - nz];
+    const C = [x2 + nx, y, z2 + nz], D = [x2 - nx, y, z2 - nz];
+    pos.push(...A, ...B, ...C, ...D);
+    uv.push(0, 0, len / 4, 0, len / 4, 1, 0, 1);
+    idx.push(offset, offset + 2, offset + 1, offset, offset + 3, offset + 2);
+    offset += 4;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function addLanduse(scene, tile) {
+  const groups = new Map();
+  for (const l of tile.landuse ?? []) {
+    let geo;
+    try {
+      const shape = new THREE.Shape();
+      l.coords.forEach(([x, z], i) => (i === 0 ? shape.moveTo(x, z) : shape.lineTo(x, z)));
+      shape.closePath();
+      geo = new THREE.ShapeGeometry(shape);
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(0, 0.006, 0);
+    } catch {
+      continue;
+    }
+    if (!groups.has(l.group)) groups.set(l.group, []);
+    groups.get(l.group).push(geo);
+  }
+  const colors = { green: 0x6f8f5a, urban: 0xa89a86, other: 0x9a9184 };
+  for (const [group, geos] of groups) {
+    const merged = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(
+      merged,
+      new THREE.MeshStandardMaterial({ color: colors[group] ?? 0x9a9184, roughness: 1 })
+    );
+    mesh.receiveShadow = true;
+    mesh.name = `landuse-${group}`;
+    scene.add(mesh);
+  }
+}
+
+function addRailways(scene, tile) {
+  const ways = tile.railways ?? [];
+  if (!ways.length) return;
+  const beds = [], rails = [];
+  for (const r of ways) {
+    beds.push(ribbonGeometry(r.coords, 2.2, 0.035));
+    rails.push(ribbonGeometry(r.coords, 0.35, 0.05));
+  }
+  const add = (geos, color, name) => {
+    const merged = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    if (!merged) return;
+    const mesh = new THREE.Mesh(
+      merged,
+      new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.1 })
+    );
+    mesh.receiveShadow = true;
+    mesh.name = name;
+    scene.add(mesh);
+  };
+  add(beds, 0x4f4d49, "rail-bed");
+  add(rails, 0xb9b3a4, "rail-line");
+}
+
+const AMENITY_GROUPS = {
+  platform: "transit", bus_station: "transit", ferry_terminal: "transit",
+  subway_entrance: "transit", taxi: "transit",
+  cafe: "food", restaurant: "food", bar: "food", pub: "food",
+  fast_food: "food", bakery: "food", butcher: "food", ice_cream: "food",
+  confectionery: "food",
+  bank: "services", pharmacy: "services", hospital: "services", fuel: "services",
+  police: "services", fire_station: "services", townhall: "services",
+  library: "services", place_of_worship: "services", community_centre: "services",
+  post_office: "services",
+  supermarket: "commerce", car: "commerce", car_repair: "commerce",
+  bicycle_parking: "commerce", parking: "commerce", parking_entrance: "commerce",
+};
+const AMENITY_COLORS = {
+  transit: 0x3f6fa8, food: 0xc98a3b, services: 0x7d6a8a,
+  commerce: 0x7a7f85, other: 0x8a8a8a,
+};
+
+function addAmenities(scene, tile) {
+  const items = (tile.amenities ?? []).filter((a) => {
+    if ((tile.waters ?? []).some((w) => pointInPolygon(a.x, a.z, w.coords))) return false;
+    if ((tile.buildings ?? []).some((b) => pointInPolygon(a.x, a.z, b.coords))) return false;
+    return true;
+  });
+  if (!items.length) return;
+  const geo = new THREE.CylinderGeometry(0.16, 0.22, 0.6, 6);
+  geo.translate(0, 0.3, 0);
+  const mesh = new THREE.InstancedMesh(
+    geo,
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }),
+    items.length
+  );
+  const dummy = new THREE.Object3D(), color = new THREE.Color();
+  items.forEach((a, i) => {
+    dummy.position.set(a.x, 0.075, a.z);
+    dummy.rotation.y = hash01(a.x, a.z, 7) * Math.PI * 2;
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    const group = AMENITY_GROUPS[a.kind] ?? "other";
+    color.setHex(AMENITY_COLORS[group] ?? AMENITY_COLORS.other);
+    mesh.setColorAt(i, color);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.name = "amenities";
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+}
+
 function addCrosswalks(scene, roads) {
   const classes = new Set([
     "primary", "primary_link", "secondary", "secondary_link", "tertiary",
@@ -1867,6 +2103,8 @@ export async function createWorld(container) {
   });
   scene.add(streets);
 
+  addLanduse(scene, tile);
+
   const buildings = (await loader.loadAsync("assets/buildings.glb")).scene;
   buildings.name = "buildings";
   buildings.traverse((o) => {
@@ -1884,11 +2122,13 @@ export async function createWorld(container) {
   addRoadMarkings(scene, tile.roads);
   addSidewalks(scene, tile.roads);
   addEdgeLines(scene, tile.roads);
+  addRailways(scene, tile);
   addPedestrians(scene, tile.roads, tile.buildings, makeRandom(31415));
   addStreetLights(scene, tile.roads, tile.buildings, makeRandom(2718));
   addCrosswalks(scene, tile.roads);
   addStreetFurniture(scene, tile.roads, tile.buildings, makeRandom(606));
   addManholes(scene, tile.roads, makeRandom(5150));
+  addAmenities(scene, tile);
   const traffic = addTraffic(scene, tile.roads, makeRandom(2024));
 
   const treesData = await fetch("assets/trees.json").then((r) => r.json());
@@ -1954,8 +2194,12 @@ export async function createWorld(container) {
 
   const boats = new THREE.Group();
   boats.name = "boats";
+  const vesselMakers = { sail: makeBoat, ferry: makeFerry, tug: makeTug, barge: makeBarge };
+  const vesselTypes = ["sail", "ferry", "tug", "barge"];
   docksData.docks.slice(0, 16).forEach((dock, i) => {
-    const boat = makeBoat();
+    const type = vesselTypes[i % vesselTypes.length];
+    const boat = vesselMakers[type]();
+    boat.userData.vessel = type;
     const side = i % 2 ? 1 : -1;
     const off = dock.w / 2 + 3.5;
     const lx = side * off;
@@ -1969,6 +2213,17 @@ export async function createWorld(container) {
     boats.add(boat);
   });
   scene.add(boats);
+  window.__detailCounts = {
+    landuse: tile.landuse?.length ?? 0,
+    railway: tile.railways?.length ?? 0,
+    amenities: tile.amenities?.length ?? 0,
+    vessels: boats.children.length,
+    landuseMeshes: ["landuse-green", "landuse-urban", "landuse-other"].filter(
+      (n) => scene.getObjectByName(n)
+    ).length,
+    railMeshes: ["rail-bed", "rail-line"].filter((n) => scene.getObjectByName(n)).length,
+    amenitiesMesh: scene.getObjectByName("amenities") ? 1 : 0,
+  };
   addFoam(scene, tile, docksData, makeRandom(99));
   addBuoys(scene, tile, docksData, makeRandom(808));
 
