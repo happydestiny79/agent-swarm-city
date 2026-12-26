@@ -50,6 +50,12 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 The default scene is the full detail set. On slower devices append `?lite=1` to the URL: it drops the heaviest legacy instanced layers (windows/markings) and disables shadows/retina scaling, while keeping trees, the new street-level details, and the ride.
 
+## Share/photo snapshot
+
+- **Share** captures a wide overview shot (route hidden), uses the Web Share API on mobile, and falls back to a PNG download. The previous camera is restored after the capture.
+- **Snap** saves the current view as a PNG for debugging/records.
+- Both buttons are touch-sized, and the HUD footer explains the difference. `?lite=1` keeps the buttons and capture path.
+
 ## QA mode
 
 Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses after ~2.5 s, and the camera moves to a fixed shot:

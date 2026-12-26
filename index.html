@@ -88,6 +88,26 @@
       cursor: pointer;
     }
     button:hover { background: rgba(244, 239, 228, 0.16); }
+    button:disabled { opacity: 0.55; cursor: default; }
+    #share, #snap { min-height: 40px; padding: 9px 14px; font-size: 13px; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: max(14px, env(safe-area-inset-top));
+      transform: translateX(-50%);
+      z-index: 20;
+      max-width: min(92vw, 520px);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(18, 20, 22, 0.94);
+      color: var(--ink);
+      font-size: 13px;
+      text-align: center;
+      pointer-events: none;
+    }
+    #toast[hidden] { display: none; }
+    body.qa #toast { display: none; }
     label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
     .foot {
       margin-top: 9px;
@@ -117,6 +137,7 @@
 <body>
   <div id="app"></div>
   <div id="boot">loading one OSM tile…</div>
+  <div id="toast" hidden></div>
 
   <div id="hud">
     <div class="title">
@@ -134,13 +155,15 @@
       <button id="pause" type="button">Pause</button>
       <button id="reset" type="button">Reset</button>
       <button id="view" type="button">Overview</button>
+      <button id="share" type="button">Share</button>
+      <button id="snap" type="button">Snap</button>
       <label><input id="ghost" type="checkbox" checked /> route</label>
     </div>
     <div class="foot">
-      Drag to orbit · scroll to zoom · Overview toggles the city view. OSM data © contributors, ODbL.
+      Drag to orbit · scroll to zoom · Overview toggles the city view. Share takes a wide shot; Snap saves the current view. OSM data © contributors, ODbL.
     </div>
   </div>
 
-  <script type="module" src="./bundle.js?v=19"></script>
+  <script type="module" src="./bundle.js?v=20"></script>
 </body>
 </html>

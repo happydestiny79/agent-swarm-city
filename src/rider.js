@@ -134,6 +134,9 @@ export async function startRide() {
     reset: $("reset"),
     view: $("view"),
     ghost: $("ghost"),
+    share: $("share"),
+    snap: $("snap"),
+    toast: $("toast"),
   };
 
   let paused = false;
@@ -143,6 +146,8 @@ export async function startRide() {
   let lastPost = 0;
   let stuckPosted = false;
   let last = performance.now();
+  let shareBusy = false;
+  let toastTimer = 0;
 
   function rayDown(x, z) {
     downOrigin.set(x, 1.6, z);
@@ -216,6 +221,102 @@ export async function startRide() {
       el.warn.hidden = true;
     }
   }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toast.hidden = true;
+    }, 3200);
+  }
+
+  function capturePng(wide) {
+    const wasOverview = overview;
+    if (wide && !overview) {
+      overview = true;
+      world.setOverview(true);
+      el.view.textContent = "Ride view";
+    }
+    world.setGhostVisible(false);
+    const data = world.capture(scooter.group, look).toDataURL("image/png");
+    world.setGhostVisible(el.ghost.checked);
+    if (wide && !wasOverview) {
+      overview = false;
+      world.setOverview(false);
+      el.view.textContent = "Overview";
+    }
+    const encoded = data.split(",")[1];
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new File([bytes], `agent-swarm-city-${Date.now()}.png`, { type: "image/png" });
+  }
+
+  function downloadFile(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  async function sharePhoto() {
+    if (shareBusy) return;
+    shareBusy = true;
+    el.share.disabled = true;
+    el.snap.disabled = true;
+    showToast("Capturing wide shot…");
+    try {
+      const file = capturePng(true);
+      const canShare = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+      if (canShare) {
+        try {
+          await navigator.share({ files: [file], title: "Agent-Swarm City" });
+          showToast("Photo shared");
+        } catch (err) {
+          if (err && err.name === "AbortError") showToast("Share cancelled");
+          else {
+            downloadFile(file);
+            showToast("Photo saved");
+          }
+        }
+      } else {
+        downloadFile(file);
+        showToast("Photo saved");
+      }
+    } catch (err) {
+      console.warn("share failed", err);
+      showToast("Photo failed — see console");
+    } finally {
+      el.share.disabled = false;
+      el.snap.disabled = false;
+      shareBusy = false;
+    }
+  }
+
+  function snapPhoto() {
+    if (shareBusy) return;
+    shareBusy = true;
+    el.share.disabled = true;
+    el.snap.disabled = true;
+    showToast("Capturing current view…");
+    try {
+      downloadFile(capturePng(false));
+      showToast("Photo downloaded");
+    } catch (err) {
+      console.warn("snap failed", err);
+      showToast("Photo failed — see console");
+    } finally {
+      el.share.disabled = false;
+      el.snap.disabled = false;
+      shareBusy = false;
+    }
+  }
+
+  el.share.addEventListener("click", sharePhoto);
+  el.snap.addEventListener("click", snapPhoto);
 
   el.pause.addEventListener("click", () => {
     paused = !paused;
