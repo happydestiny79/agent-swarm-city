@@ -57,9 +57,10 @@ Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses 
 - `?qa=trees` / `?qa=palm` — nearest palm (tree4), per-tree close-up (3.6–7.5 m, 42° FOV, sun side).
 - `?qa=broadleaf`, `?qa=young`, `?qa=bare` — nearest visible tree of that species, per-tree framing, sun side.
 - `?qa=road` — low road chase (7 m behind, 2 m up, 65° FOV) with the scooter on-screen; road markings kept.
+- `?qa=close` — largest Ybor facade, 12 m away / 3.2 m up / 50° FOV; brick courses, window frames/sills, awnings and doors in frame.
 - `?qa=overview` — wide 340 m city view.
 
-Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v18 build with `?lite=1`.
+Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v19 build with `?lite=1`.
 
 ## Browser build
 

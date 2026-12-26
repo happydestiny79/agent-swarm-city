@@ -431,6 +431,8 @@ function addBuildingWindows(scene, buildings, rand) {
   });
   const matrices = [];
   const colors = [];
+  const frameMatrices = [];
+  const sillMatrices = [];
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
 
@@ -476,6 +478,14 @@ function addBuildingWindows(scene, buildings, rand) {
           if (rand() < 0.07) tint.setHex(0xffd6a0);
           else tint.setHex(0x1b2630);
           colors.push(tint.r, tint.g, tint.b);
+          dummy.position.set(x1 + (dx / len) * d + nx * 0.11, y, z1 + (dz / len) * d + nz * 0.11);
+          dummy.scale.set(1.35, 1.85, 0.06);
+          dummy.updateMatrix();
+          frameMatrices.push(dummy.matrix.clone());
+          dummy.position.set(x1 + (dx / len) * d + nx * 0.14, y - 0.92, z1 + (dz / len) * d + nz * 0.14);
+          dummy.scale.set(1.55, 0.12, 0.10);
+          dummy.updateMatrix();
+          sillMatrices.push(dummy.matrix.clone());
         }
       }
     }
@@ -494,6 +504,23 @@ function addBuildingWindows(scene, buildings, rand) {
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   scene.add(mesh);
+
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.85 });
+  const sillMat = new THREE.MeshStandardMaterial({ color: 0xc9c2b2, roughness: 0.9 });
+  const frameMesh = new THREE.InstancedMesh(geo, frameMat, frameMatrices.length);
+  frameMatrices.forEach((m, i) => frameMesh.setMatrixAt(i, m));
+  frameMesh.instanceMatrix.needsUpdate = true;
+  frameMesh.receiveShadow = true;
+  frameMesh.frustumCulled = false;
+  frameMesh.name = "windowFrames";
+  scene.add(frameMesh);
+  const sillMesh = new THREE.InstancedMesh(geo, sillMat, sillMatrices.length);
+  sillMatrices.forEach((m, i) => sillMesh.setMatrixAt(i, m));
+  sillMesh.instanceMatrix.needsUpdate = true;
+  sillMesh.receiveShadow = true;
+  sillMesh.frustumCulled = false;
+  sillMesh.name = "windowSills";
+  scene.add(sillMesh);
 }
 
 
@@ -561,6 +588,24 @@ function makeBuildingTexture() {
     ctx.moveTo(x, y);
     ctx.lineTo(x + (Math.random() * 80 - 40), y + (Math.random() * 80 - 40));
     ctx.stroke();
+  }
+  // Brick courses: mortar lines and staggered joints, plus subtle brick tints.
+  ctx.strokeStyle = "rgba(70, 62, 52, 0.32)";
+  ctx.lineWidth = 2;
+  for (let y = 0; y < 512; y += 32) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+  }
+  for (let row = 0; row < 16; row++) {
+    const offset = (row % 2) * 16;
+    for (let x = offset; x < 512; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, row * 32); ctx.lineTo(x, Math.min(512, row * 32 + 32)); ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 80; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    ctx.fillStyle = `rgba(${120 + Math.random() * 50}, ${60 + Math.random() * 40}, ${45 + Math.random() * 30}, ${0.05 + Math.random() * 0.10})`;
+    ctx.fillRect(x, y, 12 + Math.random() * 40, 8 + Math.random() * 24);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -1797,6 +1842,7 @@ export async function createWorld(container) {
   let qaMode = null;
   let qaScooter = null;
   let qaTree = null;
+  let qaBuilding = null;
 
   renderer.domElement.addEventListener("pointerdown", (e) => {
     renderer.domElement.setPointerCapture(e.pointerId);
@@ -1899,6 +1945,12 @@ export async function createWorld(container) {
       camera.updateProjectionMatrix();
       camera.position.copy(camPos);
       camera.lookAt(lookAt);
+    } else if (qaMode === "close" && qaBuilding) {
+      const b = qaBuilding;
+      camera.fov = 50;
+      camera.updateProjectionMatrix();
+      camera.position.set(b.edgeMidX + b.nx * 12, 3.2, b.edgeMidZ + b.nz * 12);
+      camera.lookAt(b.edgeMidX + b.nx * 0.5, 4.0, b.edgeMidZ + b.nz * 0.5);
     } else if (qaMode === "overview") {
       camera.fov = 48;
       camera.updateProjectionMatrix();
@@ -1949,6 +2001,68 @@ export async function createWorld(container) {
     return candidates[0] || null;
   }
 
+  function findBuildingClose() {
+    let best = null;
+    for (const b of tile.buildings) {
+      if (!b.coords || b.coords.length < 3) continue;
+      const pts = b.coords;
+      let area = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x1, z1] = pts[i];
+        const [x2, z2] = pts[(i + 1) % pts.length];
+        area += x1 * z2 - x2 * z1;
+      }
+      area = Math.abs(area) / 2;
+      const score = area * Math.max(1, b.height);
+      if (!best || score > best.score) {
+        let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+        for (const [x, z] of pts) {
+          minX = Math.min(minX, x);
+          minZ = Math.min(minZ, z);
+          maxX = Math.max(maxX, x);
+          maxZ = Math.max(maxZ, z);
+        }
+        let longest = null;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, z1] = pts[i];
+          const [x2, z2] = pts[(i + 1) % pts.length];
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          if (len < 1.0) continue;
+          let nx = dz;
+          let nz = -dx;
+          const mx = (x1 + x2) / 2;
+          const mz = (z1 + z2) / 2;
+          const ccx = (minX + maxX) / 2;
+          const ccz = (minZ + maxZ) / 2;
+          if (nx * (mx - ccx) + nz * (mz - ccz) < 0) {
+            nx = -nx;
+            nz = -nz;
+          }
+          const nl = Math.hypot(nx, nz) || 1;
+          nx /= nl;
+          nz /= nl;
+          if (!longest || len > longest.len) longest = { x1, z1, x2, z2, len, nx, nz };
+        }
+        best = {
+          id: b.id,
+          height: b.height,
+          area,
+          score,
+          x: (minX + maxX) / 2,
+          z: (minZ + maxZ) / 2,
+          nx: longest?.nx ?? 0,
+          nz: longest?.nz ?? 0,
+          edgeMidX: longest ? (longest.x1 + longest.x2) / 2 : (minX + maxX) / 2,
+          edgeMidZ: longest ? (longest.z1 + longest.z2) / 2 : (minZ + maxZ) / 2,
+          edgeLen: longest?.len ?? 0,
+        };
+      }
+    }
+    return best;
+  }
+
   function setQa(mode, opts = {}) {
     qaMode = mode;
     qaScooter = opts.scooter || null;
@@ -1961,11 +2075,19 @@ export async function createWorld(container) {
         opts.species || null
       );
     }
+    if (mode === "close") {
+      qaBuilding = findBuildingClose();
+      if (qaScooter) qaScooter.visible = false;
+    }
     if (mode === "overview") setOverview(true);
   }
 
   function getQaTree() {
     return qaTree;
+  }
+
+  function getQaBuilding() {
+    return qaBuilding;
   }
 
   function resize() {
@@ -2025,6 +2147,7 @@ export async function createWorld(container) {
     setOverview,
     setQa,
     getQaTree,
+    getQaBuilding,
     setGhostVisible(v) {
       routeLine.visible = v;
     },

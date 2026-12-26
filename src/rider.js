@@ -247,6 +247,7 @@ export async function startRide() {
     document.body.classList.add("qa");
     world.setGhostVisible(false);
     if (qaParam === "road") world.setQa("road", { scooter: scooter.group });
+    else if (qaParam === "close") world.setQa("close", { scooter: scooter.group });
     else if (qaParam === "overview") {
       world.setOverview(true);
       world.setQa("overview");
@@ -266,6 +267,11 @@ export async function startRide() {
     const cam = world.camera;
     const p = new THREE.Vector3(sp.x, 1, sp.z).project(cam);
     const tree = world.getQaTree ? world.getQaTree() : null;
+    const building = world.getQaBuilding ? world.getQaBuilding() : null;
+    const buildingTarget = building
+      ? new THREE.Vector3(building.edgeMidX + building.nx * 0.5, 4.0, building.edgeMidZ + building.nz * 0.5)
+      : null;
+    const buildingScreen = buildingTarget ? buildingTarget.project(cam) : null;
     const treeTarget = tree ? new THREE.Vector3(tree.x, tree.height * 0.55, tree.z) : null;
     const treeScreen = treeTarget ? treeTarget.project(cam) : null;
     window.__qa = {
@@ -296,6 +302,14 @@ export async function startRide() {
                 tree.z - cam.position.z
               ).toFixed(2)
               : null,
+          }
+        : null,
+      building: building
+        ? {
+            name: building.id,
+            height: building.height,
+            screen: buildingScreen ? [+buildingScreen.x.toFixed(3), +buildingScreen.y.toFixed(3)] : null,
+            distance: buildingTarget ? +buildingTarget.distanceTo(cam.position).toFixed(2) : null,
           }
         : null,
       hudHidden: document.body.classList.contains("qa"),
