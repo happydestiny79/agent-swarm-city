@@ -1,26 +1,17 @@
 {
   "ok": true,
-  "segments": 10282,
-  "lengthMeters": 140965.4,
-  "vertices": 41128,
+  "segments": 1368,
+  "lengthMeters": 53290.6,
+  "vertices": 5472,
   "classes": {
-    "footway": 64816.25273076368,
-    "service": 22145.092135731193,
-    "tertiary": 12207.184951710418,
-    "residential": 8718.57835400467,
-    "pedestrian": 7972.425154301881,
-    "secondary": 6754.008729438064,
-    "primary": 4597.617190830678,
-    "cycleway": 4580.776433469675,
-    "motorway": 4411.4216082365465,
-    "unclassified": 2175.513379440506,
-    "motorway_link": 1857.6253915175294,
-    "steps": 170.77096123296923,
-    "secondary_link": 141.17541367089677,
-    "tertiary_link": 141.12948157168222,
-    "path": 123.44755306336488,
-    "construction": 117.2680738700247,
-    "track": 35.09392393549588
+    "residential": 28513.192745206536,
+    "tertiary": 6210.198776021388,
+    "footway": 6152.511525391082,
+    "service": 5102.023159005506,
+    "motorway": 2990.332787545279,
+    "primary": 2494.0932184799435,
+    "motorway_link": 1104.43695398361,
+    "secondary": 723.8176314271309
   },
-  "bytes": 1934580
+  "bytes": 258740
 }

@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "buildings": 493,
+  "buildings": 1444,
   "skipped": 0,
-  "guessed": 264,
-  "heightMin": 3,
-  "heightMax": 178.9,
-  "vertices": 175416,
-  "bytes": 7719736
+  "guessed": 65,
+  "heightMin": 4.5,
+  "heightMax": 20.8,
+  "vertices": 250332,
+  "bytes": 11016056
 }

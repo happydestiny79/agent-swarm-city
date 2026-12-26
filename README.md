@@ -1,15 +1,15 @@
 # Agent-Swarm City
 
-One real OpenStreetMap tile — the Tampa waterfront — turned into a self-contained 3D web prototype with a robot electric scooter that drives a computed route. Built as a file-per-owner pipeline, verified in Node before anything reaches the browser.
+One real OpenStreetMap tile — Ybor City, Tampa — turned into a self-contained 3D web prototype with a robot electric scooter that drives a computed route. Built as a file-per-owner pipeline, verified in Node before anything reaches the browser.
 
 ![status](https://img.shields.io/badge/verify-passing-brightgreen)
 
 ## What is in the tile
 
-- Source: OpenStreetMap, ODbL. bbox `-82.470,27.940` → `-82.455,27.952` (downtown/Tampa waterfront).
-- 2,583 roads (962 drivable), 493 buildings (264 missing heights guessed and flagged), 27 piers, 12 water polygons.
-- 12,638 tree instances, 409 placed docks.
-- Route: 4,109.1 m, 205 points, minimum building clearance 1.39 m, no stuck state.
+- Source: OpenStreetMap, ODbL. bbox `-82.455,28.000` → `-82.440,28.012` (Ybor City).
+- 307 roads (207 drivable), 1,444 buildings (65 missing heights guessed and flagged), 0 piers, 1 water polygon.
+- 6,595 tree instances, 13 placed docks.
+- Route: 5,182.4 m, 184 points, minimum building clearance 0.92 m, no stuck state.
 
 Missing heights are never silently treated as real: they are guessed, written with `guessed: true`, and counted in `out/buildings.json`.
 
@@ -28,10 +28,10 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 | Step | Output | Done condition |
 | --- | --- | --- |
 | `01-contract` | `out/contract.json` | tile validates against `tile.schema.json`; no silent heights |
-| `02-streets` | `public/assets/streets.glb` | flat ribbons, top faces front-facing, 140.9 km centerlines |
-| `03-buildings` | `public/assets/buildings.glb` | 493 extruded footprints, heights 3–178.9 m, guesses flagged |
-| `04-trees` | `public/assets/trees.json` | instance count equals row count (12,638) |
-| `05-docks` | `public/assets/docks.placed.json` | 409 docks placed on water/pier geometry |
+| `02-streets` | `public/assets/streets.glb` | flat ribbons, top faces front-facing, 53.3 km centerlines |
+| `03-buildings` | `public/assets/buildings.glb` | 1,444 extruded footprints, heights 4.5–20.8 m, guesses flagged |
+| `04-trees` | `public/assets/trees.json` | instance count equals row count (6,595) |
+| `05-docks` | `public/assets/docks.placed.json` | 13 docks placed on water/pier geometry |
 | `06-ride` | `out/ride.json`, `out/stuck.json` | route is graph-connected, full loop, no stuck |
 
 `src/geo.js` and `src/ride-core.js` are pure data/logic with no three.js dependency, so Node and the browser share one source of truth. The rider only reads world data and writes `stuck.json`; it never patches meshes.
@@ -39,11 +39,11 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 ## What you see
 
 - Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
-- Raised sidewalks (0.06 m) with concrete texture and curbs; storefronts, awnings and canopies on low buildings; antennas and water tanks on tall roofs; 420 pedestrians, 700 streetlights, 80 buoys, and 16 sailboats.
+- Raised sidewalks (0.06 m) with concrete texture and curbs; storefronts, awnings and canopies on low buildings; antennas and water tanks on tall roofs; 420 pedestrians, 700 streetlights, 80 buoys, and 13 sailboats.
 - Street furniture and crossings: zebra stripes at ~384 intersections (1,920 stripes), 160 benches, 60 bus shelters, 94 trash cans, 250 manholes, and 312 storefront signs.
 - Trees: four species — 55% palms (curved trunk, 13 fronds, coconuts, leaf-noise texture), lumpy broadleaf, young trees, and bare trees — with smooth multi-lobe canopies, per-tree hue/brightness variation, and per-tree close-up framing.
-- Instanced roof parapets, rooftop units and doors on the 493 footprints, with varied building colors; a sun disc, foam at the waterline, and bobbing boats.
-- Dashed center markings on drivable roads, instanced windows across the 493 footprints, four tree species for the 12,638 trees — palms are 55% of the canopy, with a curved trunk, frond crown, coconuts and leaf-noise texture — plus dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
+- Instanced roof parapets, rooftop units and doors on the 1,444 footprints, with a brick-leaning palette; a sun disc, foam at the waterline, and bobbing boats.
+- Dashed center markings on drivable roads, instanced windows across the 1,444 footprints, four tree species for the 6,595 trees — palms are 55% of the canopy, with a curved trunk, frond crown, coconuts and leaf-noise texture — plus dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
 - A camera collision ray keeps the chase cam out of buildings; drag to orbit and scroll to zoom.
 
 ## Performance
@@ -59,7 +59,7 @@ Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses 
 - `?qa=road` — low road chase (7 m behind, 2 m up, 65° FOV) with the scooter on-screen; road markings kept.
 - `?qa=overview` — wide 340 m city view.
 
-Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v17 build with `?lite=1`.
+Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v18 build with `?lite=1`.
 
 ## Browser build
 

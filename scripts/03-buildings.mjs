@@ -26,7 +26,7 @@ const geos = [];
 const manifest = [];
 let skipped = 0;
 
-const palette = [0xb9a99a, 0xae9f8d, 0xc0b0a0, 0x9f9a8e, 0xb4a494, 0x8f9491];
+const palette = [0xb9a99a, 0xae9f8d, 0xc0b0a0, 0x9f9a8e, 0xb4a494, 0x8f9491, 0x9a5b4a, 0x8a4f42, 0xa86a55, 0x7d4a3d];
 for (const b of tile.buildings) {
   try {
     const shape = new THREE.Shape();

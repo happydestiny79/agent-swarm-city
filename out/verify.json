@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-26T05:43:00.770Z",
+  "at": "2026-12-26T05:52:23.218Z",
   "checks": [
     {
       "name": "contract ok",
@@ -10,12 +10,12 @@
     {
       "name": "streets built",
       "pass": true,
-      "detail": "{\"ok\":true,\"segments\":10282,\"lengthMeters\":140965.4,\"vertices\":41128,\"classes\":{\"footway\":64816.25273076368,\"service\":22145.092135731193,\"tertiary\":12207.184951710418,\"residential\":8718.57835400467,\"pedestrian\":7972.425154301881,\"secondary\":6754.008729438064,\"primary\":4597.617190830678,\"cycleway\":4580.776433469675,\"motorway\":4411.4216082365465,\"unclassified\":2175.513379440506,\"motorway_link\":1857.6253915175294,\"steps\":170.77096123296923,\"secondary_link\":141.17541367089677,\"tertiary_link\":141.12948157168222,\"path\":123.44755306336488,\"construction\":117.2680738700247,\"track\":35.09392393549588},\"bytes\":1934580}"
+      "detail": "{\"ok\":true,\"segments\":1368,\"lengthMeters\":53290.6,\"vertices\":5472,\"classes\":{\"residential\":28513.192745206536,\"tertiary\":6210.198776021388,\"footway\":6152.511525391082,\"service\":5102.023159005506,\"motorway\":2990.332787545279,\"primary\":2494.0932184799435,\"motorway_link\":1104.43695398361,\"secondary\":723.8176314271309},\"bytes\":258740}"
     },
     {
       "name": "buildings built",
       "pass": true,
-      "detail": "{\"ok\":true,\"buildings\":493,\"skipped\":0,\"guessed\":264,\"heightMin\":3,\"heightMax\":178.9,\"vertices\":175416,\"bytes\":7719736}"
+      "detail": "{\"ok\":true,\"buildings\":1444,\"skipped\":0,\"guessed\":65,\"heightMin\":4.5,\"heightMax\":20.8,\"vertices\":250332,\"bytes\":11016056}"
     },
     {
       "name": "guessed heights flagged",
@@ -25,37 +25,37 @@
     {
       "name": "trees rows == instances",
       "pass": true,
-      "detail": "{\"ok\":true,\"rows\":12638,\"instances\":12638,\"seed\":7,\"spacing\":13,\"offset\":4.5,\"dedupe\":6}"
+      "detail": "{\"ok\":true,\"rows\":6595,\"instances\":6595,\"seed\":7,\"spacing\":13,\"offset\":4.5,\"dedupe\":6}"
     },
     {
       "name": "docks placed",
       "pass": true,
-      "detail": "{\"ok\":true,\"count\":409,\"sources\":[\"pier\",\"water\"]}"
+      "detail": "{\"ok\":true,\"count\":13,\"sources\":[\"water\"]}"
     },
     {
       "name": "ride completed",
       "pass": true,
-      "detail": "{\"distance\":4109.3,\"progress\":1.0001,\"x\":1321.4,\"z\":396.6}"
+      "detail": "{\"distance\":5182.9,\"progress\":1.0001,\"x\":186.8,\"z\":308.4}"
     },
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":1321.4,\"z\":396.6,\"yaw\":-2.0912547762460303,\"distance\":4109.333333333152,\"routeLength\":4109.07260626738,\"progress\":1.000063451559696,\"speed\":8,\"elapsed\":513.666666666644,\"buildingClearance\":16.831518053936875,\"offRoadClearance\":0,\"minClearance\":1.3869511363462976,\"updatedAt\":\"2026-12-26T05:41:15.908Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T05:51:52.970Z\"}"
     },
     {
       "name": "route asset exists",
       "pass": true,
-      "detail": "205 points"
+      "detail": "184 points"
     },
     {
       "name": "route length matches sim",
       "pass": true,
-      "detail": "4109.1 vs 4109.1"
+      "detail": "5182.4 vs 5182.4"
     },
     {
       "name": "route edges adjacent",
       "pass": true,
-      "detail": "0 jumps of 204"
+      "detail": "0 jumps of 183"
     },
     {
       "name": "dist index",
