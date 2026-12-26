@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-26T06:31:28.096Z",
+  "at": "2026-12-26T17:02:58.555Z",
   "checks": [
     {
       "name": "contract ok",
@@ -40,7 +40,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T06:31:05.353Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T17:02:34.755Z\"}"
     },
     {
       "name": "route asset exists",
