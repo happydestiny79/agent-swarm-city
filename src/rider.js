@@ -137,8 +137,11 @@ export async function startRide() {
     ghost: $("ghost"),
     share: $("share"),
     snap: $("snap"),
+    quality: $("quality"),
     toast: $("toast"),
   };
+  const QUALITY_ORDER = ["auto", "performance", "full"];
+  const qualityLabel = (mode) => (mode === "auto" ? "Auto" : mode === "performance" ? "Performance" : "Full");
 
   let paused = false;
   let overview = false;
@@ -318,6 +321,14 @@ export async function startRide() {
 
   el.share.addEventListener("click", sharePhoto);
   el.snap.addEventListener("click", snapPhoto);
+  function cycleQuality() {
+    const next = QUALITY_ORDER[(QUALITY_ORDER.indexOf(world.getLiteMode()) + 1) % QUALITY_ORDER.length];
+    const mode = world.setLiteMode(next);
+    el.quality.textContent = `Quality: ${qualityLabel(mode)}`;
+    showToast(`Quality: ${qualityLabel(mode)}`);
+  }
+  el.quality.addEventListener("click", cycleQuality);
+  el.quality.textContent = `Quality: ${qualityLabel(world.getLiteMode())}`;
 
   el.pause.addEventListener("click", () => {
     paused = !paused;

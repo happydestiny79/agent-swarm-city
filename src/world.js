@@ -2011,17 +2011,45 @@ export async function createWorld(container) {
   let qaTree = null;
   let qaBuilding = null;
 
+  const pointers = new Map();
+  let pinchStart = 0;
+  let pinching = false;
+  const clampDistance = (v) => Math.min(1400, Math.max(12, v));
   renderer.domElement.addEventListener("pointerdown", (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     renderer.domElement.setPointerCapture(e.pointerId);
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+      pinching = pinchStart > 0;
+    } else {
+      pinching = false;
+    }
   });
   renderer.domElement.addEventListener("pointermove", (e) => {
-    if (!e.buttons) return;
-    orbitYaw -= e.movementX * 0.005;
-    orbitPitchGoal = Math.min(1.35, Math.max(0.18, orbitPitchGoal + e.movementY * 0.005));
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinching && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchStart > 0 && d > 0) orbitDistGoal = clampDistance(orbitDistGoal * (pinchStart / d));
+      return;
+    }
+    if (pointers.size !== 1) return;
+    orbitYaw -= (e.clientX - prev.x) * 0.005;
+    orbitPitchGoal = Math.min(1.35, Math.max(0.18, orbitPitchGoal + (e.clientY - prev.y) * 0.005));
   });
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinching = false;
+    if (pointers.size === 1) pinchStart = 0;
+  };
+  renderer.domElement.addEventListener("pointerup", endPointer);
+  renderer.domElement.addEventListener("pointercancel", endPointer);
   renderer.domElement.addEventListener("wheel", (e) => {
     e.preventDefault();
-    orbitDistGoal = Math.min(1400, Math.max(12, orbitDistGoal * Math.exp(e.deltaY * 0.001)));
+    orbitDistGoal = clampDistance(orbitDistGoal * Math.exp(e.deltaY * 0.001));
   }, { passive: false });
 
   function setOverview(v) {
@@ -2273,26 +2301,49 @@ export async function createWorld(container) {
     if (o.isMesh) pickMeshes.push(o);
   });
 
-  const LITE = new URLSearchParams(location.search).has("lite");
-  const QA = new URLSearchParams(location.search).has("qa");
+  const params = new URLSearchParams(location.search);
+  const QA = params.has("qa");
+  const liteParam = params.has("lite");
+  const QUALITY_KEY = "agent-swarm-city:quality";
   const KEEP_LITE = new Set([
     "storefronts", "awnings", "canopies", "antennas", "tanks", "antennaLights",
     "pedestrians", "pedestrianHeads", "streetLights", "lampHeads", "buoys",
     "curbs", "edgeLines", "foam", "signs", "crosswalks",
     "benches", "busStops", "trashCans", "manholes", "markings",
   ]);
+  function detectLowEnd() {
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+    return cores <= 4 || memory <= 4 || (coarse && (cores <= 6 || memory <= 4));
+  }
+  function readQualityMode() {
+    if (QA) return "full";
+    if (liteParam) return "performance";
+    let saved = null;
+    try { saved = localStorage.getItem(QUALITY_KEY); } catch {}
+    if (saved === "performance" || saved === "full") return saved;
+    return detectLowEnd() ? "performance" : "full";
+  }
+  let liteMode = readQualityMode();
   function applyLite() {
-    if (!LITE) return;
-    const hideLayer = (o) => o.isInstancedMesh && !o.name.startsWith("tree") && !KEEP_LITE.has(o.name);
-    if (QA) {
-      // inspection mode: keep shadows and full pixel ratio; only drop the heaviest legacy layers
+    const full = liteMode === "full" || (liteMode === "auto" && !detectLowEnd()) || QA;
+    if (full) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
       scene.traverse((o) => {
-        if (hideLayer(o)) o.visible = false;
+        if (o.isInstancedMesh) o.visible = true;
+        if (o.isLight) o.castShadow = true;
+        if (o.material) {
+          o.material.castShadow = true;
+          o.material.receiveShadow = true;
+        }
       });
       return;
     }
     renderer.setPixelRatio(0.5);
     renderer.shadowMap.enabled = false;
+    const hideLayer = (o) => o.isInstancedMesh && !o.name.startsWith("tree") && !KEEP_LITE.has(o.name);
     scene.traverse((o) => {
       if (hideLayer(o)) o.visible = false;
       if (o.isLight) o.castShadow = false;
@@ -2301,6 +2352,16 @@ export async function createWorld(container) {
         o.material.receiveShadow = false;
       }
     });
+  }
+  function setLiteMode(mode) {
+    if (mode !== "auto" && mode !== "performance" && mode !== "full") return liteMode;
+    liteMode = mode;
+    try { localStorage.setItem(QUALITY_KEY, mode); } catch {}
+    applyLite();
+    return liteMode;
+  }
+  function getLiteMode() {
+    return liteMode;
   }
   applyLite();
 
@@ -2318,6 +2379,8 @@ export async function createWorld(container) {
     setGhostVisible(v) {
       routeLine.visible = v;
     },
+    setLiteMode,
+    getLiteMode,
     capture(target, look) {
       updateCamera(0, target, look);
       renderer.render(scene, camera);

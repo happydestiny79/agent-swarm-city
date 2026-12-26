@@ -50,6 +50,13 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 The default scene is the full detail set. On slower devices append `?lite=1` to the URL: it drops the heaviest legacy instanced layers (windows/markings) and disables shadows/retina scaling, while keeping trees, the new street-level details, and the ride.
 
+## Mobile quality/performance
+
+- **Quality** cycles Auto → Performance → Full. Auto picks Performance on coarse pointers/low-core/low-memory devices, and remembers the choice.
+- Performance keeps the new street-life details (storefronts, pedestrians, lights, furniture, crossings, palms) but drops legacy heavy instanced layers, halves the pixel ratio, and disables shadows.
+- **Pinch** on the canvas zooms the orbit camera (mouse wheel still works); drag still orbits.
+- `?lite=1` forces Performance and `?qa=...` forces Full for captures; QA keeps the inspection camera and metrics.
+
 ## Share/photo snapshot
 
 - **Share** captures a wide overview shot (route hidden), uses the Web Share API on mobile, and falls back to a PNG download. The previous camera is restored after the capture.
