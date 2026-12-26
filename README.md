@@ -59,7 +59,7 @@ Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses 
 - `?qa=road` — low road chase (7 m behind, 2 m up, 65° FOV) with the scooter on-screen; road markings kept.
 - `?qa=overview` — wide 340 m city view.
 
-Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v15 build with `?lite=1`.
+Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows and full pixel ratio (it only drops the heaviest legacy layers), so inspection shots are not flat/low-res. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v16 build with `?lite=1`.
 
 ## Browser build
 

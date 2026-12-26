@@ -34,6 +34,7 @@ const COLORS = {
 const positions = [];
 const normals = [];
 const colors = [];
+const uvs = [];
 const indices = [];
 let offset = 0;
 let segments = 0;
@@ -44,6 +45,7 @@ for (const road of tile.roads) {
   const c = road.coords;
   const width = roadWidth(road.class) * 0.92;
   const col = new THREE.Color(COLORS[road.class] ?? 0x777777);
+  let roadU = 0;
   for (let i = 0; i < c.length - 1; i++) {
     const [x1, z1] = c[i];
     const [x2, z2] = c[i + 1];
@@ -53,6 +55,8 @@ for (const road of tile.roads) {
     if (len < 0.05) continue;
     const nx = (-dz / len) * (width / 2);
     const nz = (dx / len) * (width / 2);
+    const u0 = roadU / 4;
+    const u1 = (roadU + len) / 4;
     const base = offset;
     positions.push(
       x1 - nx, 0.03, z1 - nz,
@@ -62,8 +66,10 @@ for (const road of tile.roads) {
     );
     for (let k = 0; k < 4; k++) normals.push(0, 1, 0);
     for (let k = 0; k < 4; k++) colors.push(col.r, col.g, col.b);
+    uvs.push(u0, 0, u1, 0, u1, 1, u0, 1);
     indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
     offset += 4;
+    roadU += len;
     segments++;
     length += len;
     classStats.set(road.class, (classStats.get(road.class) ?? 0) + len);
@@ -74,6 +80,7 @@ const geo = new THREE.BufferGeometry();
 geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
 geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
 geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
 geo.setIndex(indices);
 geo.computeBoundingSphere();
 

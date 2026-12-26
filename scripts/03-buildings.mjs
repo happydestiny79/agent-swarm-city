@@ -38,7 +38,10 @@ for (const b of tile.buildings) {
 
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: b.height,
-      bevelEnabled: false,
+      bevelEnabled: true,
+      bevelThickness: 0.18,
+      bevelSize: 0.18,
+      bevelSegments: 2,
       curveSegments: 1,
       steps: 1,
     });

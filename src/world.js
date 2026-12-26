@@ -36,7 +36,7 @@ function makeGrassTexture() {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(24, 24);
+  tex.repeat.set(180, 235);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
@@ -461,6 +461,91 @@ function makeConcreteTexture() {
   return tex;
 }
 
+// Concrete/brick-ish surface for walls and roofs. Mostly near-white so the
+// per-building vertex colours stay the dominant tint; the noise/lines break up
+// the flat, blocky look.
+function makeBuildingTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#e8e2d6";
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const g = 110 + Math.random() * 90;
+    ctx.fillStyle = `rgba(${g - 24}, ${g - 26}, ${g - 40}, ${0.04 + Math.random() * 0.10})`;
+    ctx.fillRect(x, y, 1 + Math.random() * 4, 1 + Math.random() * 4);
+  }
+  ctx.strokeStyle = "rgba(92, 86, 74, 0.16)";
+  ctx.lineWidth = 2;
+  for (const v of [0, 64, 128, 192, 256, 320, 384, 448]) {
+    ctx.beginPath(); ctx.moveTo(v, 0); ctx.lineTo(v, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, v); ctx.lineTo(512, v); ctx.stroke();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    ctx.strokeStyle = `rgba(70, 66, 58, ${0.06 + Math.random() * 0.10})`;
+    ctx.lineWidth = 1 + Math.random() * 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() * 80 - 40), y + (Math.random() * 80 - 40));
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(0.22, 0.22);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+// Dark asphalt base is near-white so the per-class vertex colours stay visible;
+// the specks/patches add road-surface detail.
+function makeAsphaltTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#e6e2d8";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const g = 80 + Math.random() * 90;
+    ctx.fillStyle = `rgba(${g - 20}, ${g - 22}, ${g - 34}, ${0.05 + Math.random() * 0.14})`;
+    ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    ctx.strokeStyle = `rgba(70, 66, 58, ${0.05 + Math.random() * 0.10})`;
+    ctx.lineWidth = 1 + Math.random() * 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() * 120 - 60), y + (Math.random() * 120 - 60));
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function applySurfaceMap(root, tex) {
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m.map) {
+        m.map = tex;
+        m.needsUpdate = true;
+      }
+    }
+  });
+}
+
 function addSidewalks(scene, roads) {
   const classes = new Set([
     "primary", "primary_link", "secondary", "secondary_link", "tertiary",
@@ -538,7 +623,7 @@ function addSidewalks(scene, roads) {
   if (curbMatrices.length) {
     const curbs = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),
-      new THREE.MeshStandardMaterial({ color: 0xcfcabb, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0xcfcabb, roughness: 0.9, map: makeConcreteTexture() }),
       curbMatrices.length
     );
     curbMatrices.forEach((m, i) => curbs.setMatrixAt(i, m));
@@ -1511,6 +1596,8 @@ export async function createWorld(container) {
     }
   });
   scene.add(buildings);
+  applySurfaceMap(streets, makeAsphaltTexture());
+  applySurfaceMap(buildings, makeBuildingTexture());
   addBuildingWindows(scene, tile.buildings, makeRandom(777));
   addBuildingRoofDetails(scene, tile.buildings, makeRandom(4242));
 

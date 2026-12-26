@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-26T03:38:25.137Z",
+  "at": "2026-12-26T03:54:20.238Z",
   "checks": [
     {
       "name": "contract ok",
@@ -10,12 +10,12 @@
     {
       "name": "streets built",
       "pass": true,
-      "detail": "{\"ok\":true,\"segments\":8580,\"lengthMeters\":121551.8,\"vertices\":34320,\"classes\":{\"footway\":54036.761764990835,\"service\":13469.488037300158,\"secondary\":9073.29733247576,\"motorway\":8069.186808641869,\"primary\":6946.816243022487,\"cycleway\":6849.898938812676,\"pedestrian\":6347.11809937652,\"tertiary\":6276.717100052802,\"motorway_link\":2678.8361429408,\"corridor\":1977.7618667883646,\"steps\":1225.4680513939093,\"trunk\":1113.9799125496002,\"path\":1110.059309286757,\"unclassified\":963.4674526076327,\"residential\":821.0272250186612,\"living_street\":384.0279321133963,\"trunk_link\":207.93152807670288},\"bytes\":1339848}"
+      "detail": "{\"ok\":true,\"segments\":8580,\"lengthMeters\":121551.8,\"vertices\":34320,\"classes\":{\"footway\":54036.761764990835,\"service\":13469.488037300158,\"secondary\":9073.29733247576,\"motorway\":8069.186808641869,\"primary\":6946.816243022487,\"cycleway\":6849.898938812676,\"pedestrian\":6347.11809937652,\"tertiary\":6276.717100052802,\"motorway_link\":2678.8361429408,\"corridor\":1977.7618667883646,\"steps\":1225.4680513939093,\"trunk\":1113.9799125496002,\"path\":1110.059309286757,\"unclassified\":963.4674526076327,\"residential\":821.0272250186612,\"living_street\":384.0279321133963,\"trunk_link\":207.93152807670288},\"bytes\":1614612}"
     },
     {
       "name": "buildings built",
       "pass": true,
-      "detail": "{\"ok\":true,\"buildings\":454,\"skipped\":0,\"guessed\":147,\"heightMin\":3,\"heightMax\":259,\"vertices\":51288,\"bytes\":2258072}"
+      "detail": "{\"ok\":true,\"buildings\":454,\"skipped\":0,\"guessed\":147,\"heightMin\":3,\"heightMax\":259,\"vertices\":164760,\"bytes\":7250880}"
     },
     {
       "name": "guessed heights flagged",
@@ -40,7 +40,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":981.4,\"z\":1050.4,\"yaw\":0.5521172321104196,\"distance\":5216.533333334033,\"routeLength\":5216.451569579082,\"progress\":1.0000156742095387,\"speed\":8,\"elapsed\":652.0666666667541,\"buildingClearance\":8.155309089887524,\"offRoadClearance\":0,\"minClearance\":0.6414140037898438,\"updatedAt\":\"2026-12-26T03:38:06.115Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":981.4,\"z\":1050.4,\"yaw\":0.5521172321104196,\"distance\":5216.533333334033,\"routeLength\":5216.451569579082,\"progress\":1.0000156742095387,\"speed\":8,\"elapsed\":652.0666666667541,\"buildingClearance\":8.155309089887524,\"offRoadClearance\":0,\"minClearance\":0.6414140037898438,\"updatedAt\":\"2026-12-26T03:53:59.709Z\"}"
     },
     {
       "name": "route asset exists",
