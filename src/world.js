@@ -1461,6 +1461,7 @@ export async function createWorld(container) {
   ];
   const buckets = species.map(() => []);
   const tints = species.map(() => []);
+  const treeMeshes = [];
   for (const row of treesData.rows) {
     dummy.position.set(row.x, 0, row.z);
     const h = hash01(row.x, row.z, 17);
@@ -1492,6 +1493,7 @@ export async function createWorld(container) {
     mesh.name = name;
     mesh.frustumCulled = false;
     scene.add(mesh);
+    treeMeshes.push(mesh);
   };
   species.forEach((sp, i) => makeTree(buckets[i], tints[i], sp.geo, sp.name));
 
@@ -1555,6 +1557,9 @@ export async function createWorld(container) {
   const follow = new THREE.Vector3(routePoints[0].x, 0, routePoints[0].z);
   const desired = new THREE.Vector3();
   let snap = true;
+  let qaMode = null;
+  let qaScooter = null;
+  let qaTree = null;
 
   renderer.domElement.addEventListener("pointerdown", (e) => {
     renderer.domElement.setPointerCapture(e.pointerId);
@@ -1624,6 +1629,97 @@ export async function createWorld(container) {
     sun.shadow.camera.updateProjectionMatrix();
 
     skyDome.position.copy(camera.position);
+
+    if (qaMode === "road" && qaScooter) {
+      const pos = qaScooter.position;
+      const yaw = qaScooter.rotation.y;
+      const desired = new THREE.Vector3(pos.x - Math.sin(yaw) * 9, 2.2, pos.z - Math.cos(yaw) * 9);
+      const lookAt = new THREE.Vector3(pos.x + Math.sin(yaw) * 30, 1.2, pos.z + Math.cos(yaw) * 30);
+      const origin = new THREE.Vector3(pos.x, 1.2, pos.z);
+      const dir = desired.clone().sub(origin);
+      const dist = dir.length();
+      dir.normalize();
+      camRay.set(origin, dir);
+      camRay.far = dist;
+      const hit = camRay.intersectObjects(pickMeshes, true)[0];
+      if (hit && hit.distance < dist - 1.0) {
+        desired.copy(origin).addScaledVector(dir, Math.max(4, hit.distance - 1.2));
+        desired.y = Math.max(1.8, desired.y);
+      }
+      camera.fov = 60;
+      camera.updateProjectionMatrix();
+      camera.position.copy(desired);
+      camera.lookAt(lookAt);
+    } else if (qaMode === "trees" && qaTree) {
+      const c = qaTree;
+      const camPos = new THREE.Vector3(c.x + Math.cos(0.8) * 4.5, 2.4, c.z + Math.sin(0.8) * 4.5);
+      const lookAt = new THREE.Vector3(c.x, c.height * 0.55, c.z);
+      camera.fov = 38;
+      camera.updateProjectionMatrix();
+      camera.position.copy(camPos);
+      camera.lookAt(lookAt);
+    } else if (qaMode === "overview") {
+      camera.fov = 48;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  const TREE_HEIGHT = { tree0: 6.5, tree1: 5.0, tree2: 3.4, tree3: 5.5 };
+
+  function findTreeNear(x, z, maxDist = 1000, species = null) {
+    const candidates = [];
+    for (const mesh of treeMeshes) {
+      const name = mesh.name;
+      if (species && name !== species) continue;
+      for (let i = 0; i < mesh.count; i++) {
+        const m = new THREE.Matrix4();
+        mesh.getMatrixAt(i, m);
+        const p = new THREE.Vector3();
+        const q = new THREE.Quaternion();
+        const s = new THREE.Vector3();
+        m.decompose(p, q, s);
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d > maxDist) continue;
+        candidates.push({
+          x: p.x,
+          z: p.z,
+          scale: s.x,
+          name,
+          height: (TREE_HEIGHT[name] || 5) * s.x,
+          d,
+        });
+      }
+    }
+    candidates.sort((a, b) => a.d - b.d);
+    const offset = new THREE.Vector3(Math.cos(0.8) * 4.5, 0, Math.sin(0.8) * 4.5);
+    const ray = new THREE.Raycaster();
+    for (const c of candidates) {
+      const camPos = new THREE.Vector3(c.x + offset.x, 2.4, c.z + offset.z);
+      const target = new THREE.Vector3(c.x, c.height * 0.55, c.z);
+      ray.set(camPos, target.sub(camPos).normalize());
+      ray.far = camPos.distanceTo(target) - 0.6;
+      if (!ray.intersectObjects(pickMeshes, true)[0]) return c;
+    }
+    return candidates[0] || null;
+  }
+
+  function setQa(mode, opts = {}) {
+    qaMode = mode;
+    qaScooter = opts.scooter || null;
+    if (mode === "trees") {
+      if (qaScooter) qaScooter.visible = false;
+      qaTree = findTreeNear(
+        qaScooter?.position?.x ?? 0,
+        qaScooter?.position?.z ?? 0,
+        1000,
+        opts.species || null
+      );
+    }
+    if (mode === "overview") setOverview(true);
+  }
+
+  function getQaTree() {
+    return qaTree;
   }
 
   function resize() {
@@ -1672,6 +1768,8 @@ export async function createWorld(container) {
     pickMeshes,
     routeLine,
     setOverview,
+    setQa,
+    getQaTree,
     setGhostVisible(v) {
       routeLine.visible = v;
     },

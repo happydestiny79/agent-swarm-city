@@ -236,6 +236,72 @@ export async function startRide() {
   });
   world.setOverview(false);
 
+  const qaParam = new URLSearchParams(location.search).get("qa");
+  const treeSpecies =
+    qaParam === "broadleaf" ? "tree1" :
+    qaParam === "young" ? "tree2" :
+    qaParam === "bare" ? "tree3" : null;
+  const qaTreeMode = qaParam === "trees" || qaParam === "broadleaf" || qaParam === "young" || qaParam === "bare";
+  if (qaParam) {
+    document.body.classList.add("qa");
+    world.setGhostVisible(false);
+    if (qaParam === "road") world.setQa("road", { scooter: scooter.group });
+    else if (qaParam === "overview") {
+      world.setOverview(true);
+      world.setQa("overview");
+    }
+    setTimeout(() => {
+      if (qaTreeMode) world.setQa("trees", { scooter: scooter.group, species: treeSpecies });
+      paused = true;
+      el.pause.textContent = "Resume";
+      show(ride.state, null, null);
+    }, 2500);
+  }
+
+  function updateQaMetrics() {
+    if (!qaParam) return;
+    const st = ride.state;
+    const sp = scooter.group.position;
+    const cam = world.camera;
+    const p = new THREE.Vector3(sp.x, 1, sp.z).project(cam);
+    const tree = world.getQaTree ? world.getQaTree() : null;
+    const treeTarget = tree ? new THREE.Vector3(tree.x, tree.height * 0.55, tree.z) : null;
+    const treeScreen = treeTarget ? treeTarget.project(cam) : null;
+    window.__qa = {
+      mode: qaParam,
+      camera: {
+        position: cam.position.toArray().map((v) => +v.toFixed(2)),
+        fov: cam.fov,
+      },
+      scooter: {
+        x: +sp.x.toFixed(2),
+        z: +sp.z.toFixed(2),
+        yaw: +st.yaw.toFixed(3),
+        screen: [+p.x.toFixed(3), +p.y.toFixed(3)],
+        inFrame: p.x > -1 && p.x < 1 && p.y > -1 && p.y < 1,
+      },
+      rays: { down: rayDown(sp.x, sp.z), forward: rayForward(sp.x, sp.z, st.yaw) },
+      tree: tree
+        ? {
+            name: tree.name,
+            x: +tree.x.toFixed(2),
+            z: +tree.z.toFixed(2),
+            height: +tree.height.toFixed(2),
+            screen: treeScreen ? [+treeScreen.x.toFixed(3), +treeScreen.y.toFixed(3)] : null,
+            distance: treeTarget
+              ? +Math.hypot(
+                tree.x - cam.position.x,
+                tree.height * 0.55 - cam.position.y,
+                tree.z - cam.position.z
+              ).toFixed(2)
+              : null,
+          }
+        : null,
+      hudHidden: document.body.classList.contains("qa"),
+      errors: window.__errors || [],
+    };
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -279,6 +345,7 @@ export async function startRide() {
     }
 
     world.render(dt, scooter.group, look);
+    updateQaMetrics();
     requestAnimationFrame(frame);
   }
 

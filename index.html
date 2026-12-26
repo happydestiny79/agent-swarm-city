@@ -107,6 +107,8 @@
       transition: opacity 0.4s ease;
     }
     #boot.gone { opacity: 0; pointer-events: none; }
+    body.qa #hud, body.qa #boot { display: none; }
+    body.qa #app canvas { cursor: default; }
     @media (max-height: 420px) {
       #hud { transform: scale(0.92); transform-origin: left bottom; }
     }
@@ -139,6 +141,6 @@
     </div>
   </div>
 
-  <script type="module" src="./bundle.js?v=12"></script>
+  <script type="module" src="./bundle.js?v=14"></script>
 </body>
 </html>

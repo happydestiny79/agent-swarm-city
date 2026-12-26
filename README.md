@@ -50,6 +50,17 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 The default scene is the full detail set. On slower devices append `?lite=1` to the URL: it drops the heaviest legacy instanced layers (windows/markings) and disables shadows/retina scaling, while keeping trees, the new street-level details, and the ride.
 
+## QA mode
+
+Append `?qa=...` to the URL. The HUD and route line are hidden, the ride pauses after ~2.5 s, and the camera moves to a fixed shot:
+
+- `?qa=road` — low road chase (9 m behind, 2.2 m up, 60° FOV) with the scooter on-screen.
+- `?qa=trees` — nearest visible tree, close-up (4.5 m, 38° FOV).
+- `?qa=broadleaf`, `?qa=young`, `?qa=bare` — nearest visible tree of that species.
+- `?qa=overview` — wide 340 m city view.
+
+Append `?lite=1` for slower devices. Metrics land on `window.__qa`: camera position/FOV, scooter screen position/`inFrame`, down/forward ray hits, tree name/position/height/distance, HUD-hidden flag, and errors. The harness reads that and captures PNGs; the shots in `qa/` were captured from the v14 build with `?lite=1`.
+
 ## Browser build
 
 `npm run build` assembles `dist/` (`index.html`, `bundle.js`, assets, tile data, `.nojekyll`). `esbuild` bundles `src/entry.js` → `dist/bundle.js`. The page uses relative asset paths so it works from a project subpath on Pages.
