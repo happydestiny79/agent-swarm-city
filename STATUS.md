@@ -14,7 +14,7 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 - On screens ≤760 px the HUD help paragraph is collapsed behind a `?` toggle; desktop keeps it visible. Telemetry and controls are unchanged.
 - Captured at 1280×800 (footer visible, `?` hidden) and 390×844 (footer collapsed, `?` visible; click expands), zero console errors: `qa/hud-desktop.png`, `qa/hud-mobile-collapsed.png`, `qa/hud-mobile-open.png`.
 - `npm run verify` → 25/25 checks, including the static help-toggle check.
-- State: verified and merge-ready, waiting on the owner. PR #9 — <!-- filled when opened -->
+- State: verified and merge-ready, waiting on the owner. PR #9 — https://github.com/happydestiny79/agent-swarm-city/pull/9
 
 ## Previous: route (PR #8)
 - Central hub start n143; backtrack distance counts toward the 5,000 m cap. Route 5,021.8 m / 126 points, 709.5 m backtrack, max 11 consecutive, 23 repeats; minimum clearance 2.51 m; ride complete.
