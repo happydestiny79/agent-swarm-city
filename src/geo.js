@@ -25,6 +25,11 @@ export function pointInPolygon(x, z, coords) {
   return inside;
 }
 
+export function pointInPolygonWithHoles(x, z, coords, holes = []) {
+  if (!pointInPolygon(x, z, coords)) return false;
+  return !(holes ?? []).some((hole) => pointInPolygon(x, z, hole));
+}
+
 export function polygonBounds(coords) {
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
   for (const [x, z] of coords) {
@@ -217,7 +222,7 @@ export function makeTrees(tile, { seed = 7, spacing = 13, offset = 4.5, dedupe =
   const candidates = [];
   const push = (x, z) => {
     if (x < -30 || z < -30 || x > 1800 || z > 3000) return;
-    if (waters.some((w) => pointInPolygon(x, z, w.coords))) return;
+    if (waters.some((w) => pointInPolygonWithHoles(x, z, w.coords, w.holes))) return;
     if (buildings.some((b) => pointInPolygon(x, z, b.coords))) return;
     if (candidates.some((c) => Math.hypot(c.x - x, c.z - z) < dedupe)) return;
     candidates.push({ x: +(x + (rand() - 0.5) * 2).toFixed(1), z: +(z + (rand() - 0.5) * 2).toFixed(1) });
@@ -281,7 +286,7 @@ export function makeDocks(tile) {
     const step = 26;
     for (let x = b.minX + 8; x < b.maxX - 4; x += step) {
       for (let z = b.minZ + 8; z < b.maxZ - 4; z += step) {
-        if (pointInPolygon(x, z, water.coords)) add(x, z, Math.atan2(b.maxX - b.minX, b.maxZ - b.minZ), 5, 3, `water:${water.id}`);
+        if (pointInPolygonWithHoles(x, z, water.coords, water.holes)) add(x, z, Math.atan2(b.maxX - b.minX, b.maxZ - b.minZ), 5, 3, `water:${water.id}`);
       }
     }
   }

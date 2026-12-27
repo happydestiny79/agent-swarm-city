@@ -94,6 +94,34 @@ check(
   Array.isArray(tile?.railways) && tile.meta.counts.railway === tile.railways.length,
   `${tile?.railways?.length ?? 0} ways`
 );
+const relationCandidates = tile?.meta?.relations;
+const relationFeatures = tile?.meta?.counts?.relations;
+const skippedRelations = tile?.meta?.skippedRelations;
+check(
+  "multipolygon relations",
+  Number.isFinite(relationCandidates) &&
+    Number.isFinite(relationFeatures) &&
+    Array.isArray(skippedRelations) &&
+    relationFeatures + skippedRelations.length <= relationCandidates,
+  `${relationCandidates ?? 0} candidates, ${relationFeatures ?? 0} features, ${skippedRelations?.length ?? 0} skipped`
+);
+const fixture = readJSON("out/relations-fixture.json");
+const fixtureOk =
+  fixture &&
+  fixture.meta?.counts?.piers === 1 &&
+  fixture.meta?.counts?.waters === 2 &&
+  fixture.meta?.counts?.landuse === 2 &&
+  fixture.meta?.counts?.relations === 3 &&
+  fixture.meta?.relations === 4 &&
+  fixture.meta?.skippedRelations?.length === 1 &&
+  fixture.waters?.some((w) => w.id.startsWith("water_rel_") && w.holes?.length === 1) &&
+  fixture.landuse?.some((l) => l.id.startsWith("land_rel_") && l.holes?.length === 1) &&
+  fixture.piers?.some((p) => p.id.startsWith("pier_rel_"));
+check(
+  "relations fixture",
+  fixtureOk,
+  fixtureOk ? "water/park/pier holes + ignored relations" : "fixture mismatch"
+);
 const graph = tile ? buildGraph(tile.roads, tile.buildings) : null;
 const nodeById = new Map((graph?.nodes ?? []).map((n) => [n.id, n]));
 const edgeKeys = new Set(

@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build:pipeline": "node scripts/01-contract.mjs && node scripts/02-streets.mjs && node scripts/03-buildings.mjs && node scripts/04-trees.mjs && node scripts/05-docks.mjs && node scripts/06-ride.mjs",
+    "build:pipeline": "node scripts/test_relations.mjs && node scripts/01-contract.mjs && node scripts/02-streets.mjs && node scripts/03-buildings.mjs && node scripts/04-trees.mjs && node scripts/05-docks.mjs && node scripts/06-ride.mjs",
     "build:web": "node scripts/build-pages.mjs && esbuild src/entry.js --bundle --format=esm --outfile=dist/bundle.js",
     "build": "npm run build:pipeline && npm run build:web",
     "verify": "npm run build && node scripts/verify.mjs --no-build",

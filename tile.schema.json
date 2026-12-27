@@ -20,7 +20,9 @@
             "max_lat": { "type": "number" }
           }
         },
-        "counts": { "type": "object" }
+        "counts": { "type": "object" },
+        "relations": { "type": "number" },
+        "skippedRelations": { "type": "array" }
       }
     },
     "roads": {
@@ -76,7 +78,8 @@
         "required": ["id", "coords"],
         "properties": {
           "id": { "type": "string" },
-          "coords": { "type": "array", "minItems": 2, "items": { "type": "array", "items": { "type": "number" } } }
+          "coords": { "type": "array", "minItems": 2, "items": { "type": "array", "items": { "type": "number" } } },
+          "holes": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } } }
         }
       }
     },
@@ -87,7 +90,8 @@
         "required": ["id", "coords"],
         "properties": {
           "id": { "type": "string" },
-          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } }
+          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } },
+          "holes": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } } }
         }
       }
     },
@@ -100,7 +104,8 @@
           "id": { "type": "string" },
           "kind": { "type": "string" },
           "group": { "enum": ["green", "urban", "other"] },
-          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } }
+          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } },
+          "holes": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } } }
         }
       }
     },

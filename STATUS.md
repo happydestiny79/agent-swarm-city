@@ -1,9 +1,11 @@
 # Status — Agent-Swarm City (Ybor)
 
-## Current slice: osm-detail
+## Current slice: multipolygons/relations
 
-- Tile now carries 116 landuse polygons, 0 railway ways and 49 amenity nodes; the scene renders landuse/amenities and places 13 vessels (sail, ferry, tug and barge).
-- `npm run verify` → 21/21 checks; route 5,182.4 m complete, min clearance 0.92 m.
-- PR: #4 — https://github.com/happydestiny79/agent-swarm-city/pull/4
+- Extractor assembles multipolygon relations into outer rings with inner holes; water, landuse and pier relation features are emitted, and broken/unsupported relations are logged in `meta.skippedRelations` instead of dropped silently.
+- This bbox has 0 multipolygon relations (route/restriction only); the fixture covers 3 relation features (water island hole, park hole, pier) plus 1 skipped broken relation.
+- Scene/geo honor holes for water, landuse, buoys, amenities, trees and docks; a browser smoke with 1 water + 1 landuse hole reported `waterHoles: 1, landuseHoles: 1` with no console errors.
+- `npm run verify` → 23/23 checks, including the relation fixture.
+- PR: <!-- filled when opened -->
 
 
