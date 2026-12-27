@@ -185,6 +185,14 @@ check(
   fs.existsSync(path.join(DIST, "index.html")) &&
     fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes('src="./bundle.js')
 );
+check(
+  "help toggle",
+  fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes('id="helpBtn"') &&
+    fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes('id="help"') &&
+    fs.readFileSync(path.join(DIST, "index.html"), "utf8").includes("max-width: 760px") &&
+    fs.readFileSync(path.join(DIST, "bundle.js"), "utf8").includes("help-open"),
+  "mobile help toggle present"
+);
 check("dist streets glb", readHead("dist/assets/streets.glb") === "glTF");
 check(
   "dist tile matches",

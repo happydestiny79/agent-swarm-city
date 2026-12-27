@@ -138,6 +138,7 @@ export async function startRide() {
     share: $("share"),
     snap: $("snap"),
     quality: $("quality"),
+    helpBtn: $("helpBtn"),
     toast: $("toast"),
   };
   const QUALITY_ORDER = ["auto", "performance", "full"];
@@ -329,6 +330,10 @@ export async function startRide() {
   }
   el.quality.addEventListener("click", cycleQuality);
   el.quality.textContent = `Quality: ${qualityLabel(world.getLiteMode())}`;
+  el.helpBtn.addEventListener("click", () => {
+    const open = document.getElementById("hud").classList.toggle("help-open");
+    el.helpBtn.setAttribute("aria-expanded", String(open));
+  });
 
   el.pause.addEventListener("click", () => {
     paused = !paused;

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-27T19:24:49.088Z",
+  "at": "2026-12-27T19:54:00.794Z",
   "checks": [
     {
       "name": "contract ok",
@@ -40,7 +40,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-27T19:24:36.173Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-27T19:53:47.855Z\"}"
     },
     {
       "name": "route asset exists",
@@ -103,6 +103,11 @@
       "detail": ""
     },
     {
+      "name": "help toggle",
+      "pass": true,
+      "detail": "mobile help toggle present"
+    },
+    {
       "name": "dist streets glb",
       "pass": true,
       "detail": ""
@@ -124,7 +129,7 @@
     }
   ],
   "summary": {
-    "passed": 24,
+    "passed": 25,
     "failed": 0
   }
 }

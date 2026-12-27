@@ -17,7 +17,7 @@ Missing heights are never silently treated as real: they are guessed, written wi
 
 ```bash
 npm ci
-npm run verify     # pipeline + 24 checks, writes out/verify.json
+npm run verify     # pipeline + 25 checks, writes out/verify.json
 npm start          # builds and serves http://localhost:8080
 ```
 
@@ -64,7 +64,8 @@ The default scene is the full detail set. On slower devices append `?lite=1` to 
 
 - **Share** captures a wide overview shot (route hidden), uses the Web Share API on mobile, and falls back to a PNG download. The previous camera is restored after the capture.
 - **Snap** saves the current view as a PNG for debugging/records.
-- Both buttons are touch-sized, and the HUD footer explains the difference. `?lite=1` keeps the buttons and capture path.
+- Both buttons are touch-sized; on narrow screens the HUD footer collapses behind a `?` toggle while telemetry/controls stay. `?lite=1` keeps the buttons and capture path.
+- HUD captures: `qa/hud-desktop.png`, `qa/hud-mobile-collapsed.png`, `qa/hud-mobile-open.png` (current build; 1280×800 / 390×844).
 
 ## QA mode
 
