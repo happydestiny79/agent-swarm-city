@@ -79,6 +79,21 @@ check(
 );
 
 const tile = readJSON("data/tile.json");
+check(
+  "landuse extracted",
+  Array.isArray(tile?.landuse) && tile.landuse.length > 0 && tile.meta.counts.landuse === tile.landuse.length,
+  `${tile?.landuse?.length ?? 0} polygons`
+);
+check(
+  "amenities extracted",
+  Array.isArray(tile?.amenities) && tile.amenities.length > 0 && tile.meta.counts.amenities === tile.amenities.length,
+  `${tile?.amenities?.length ?? 0} points`
+);
+check(
+  "railways field",
+  Array.isArray(tile?.railways) && tile.meta.counts.railway === tile.railways.length,
+  `${tile?.railways?.length ?? 0} ways`
+);
 const graph = tile ? buildGraph(tile.roads, tile.buildings) : null;
 const nodeById = new Map((graph?.nodes ?? []).map((n) => [n.id, n]));
 const edgeKeys = new Set(

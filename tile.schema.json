@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Agent-swarm city tile",
   "type": "object",
-  "required": ["meta", "roads", "buildings", "piers", "waters"],
+  "required": ["meta", "roads", "buildings", "piers", "waters", "landuse", "railways", "amenities"],
   "properties": {
     "meta": {
       "type": "object",
@@ -88,6 +88,45 @@
         "properties": {
           "id": { "type": "string" },
           "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } }
+        }
+      }
+    },
+    "landuse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "coords", "kind", "group"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "group": { "enum": ["green", "urban", "other"] },
+          "coords": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" } } }
+        }
+      }
+    },
+    "railways": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "coords"],
+        "properties": {
+          "id": { "type": "string" },
+          "class": { "type": "string" },
+          "coords": { "type": "array", "minItems": 2, "items": { "type": "array", "items": { "type": "number" } } }
+        }
+      }
+    },
+    "amenities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "x", "z"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "name": { "type": ["string", "null"] }
         }
       }
     }

@@ -19,6 +19,9 @@ export function contract(tile) {
   if (!Array.isArray(tile?.buildings)) errors.push("buildings missing");
   if (!Array.isArray(tile?.piers)) errors.push("piers missing");
   if (!Array.isArray(tile?.waters)) errors.push("waters missing");
+  if (!Array.isArray(tile?.landuse)) errors.push("landuse missing");
+  if (!Array.isArray(tile?.railways)) errors.push("railways missing");
+  if (!Array.isArray(tile?.amenities)) errors.push("amenities missing");
   if (errors.length) return { ok: false, errors, warnings };
 
   const bbox = tile.meta.bbox;
@@ -52,10 +55,37 @@ export function contract(tile) {
     if (typeof r.class !== "string" || !r.class) errors.push(`roads[${i}] (${r.id}) missing class`);
   });
 
+  tile.landuse.forEach((l, i) => {
+    if (!Array.isArray(l.coords) || l.coords.length < 3) {
+      errors.push(`landuse[${i}] (${l.id}) needs a closed polygon with >=3 points`);
+    }
+    if (!["green", "urban", "other"].includes(l.group)) {
+      errors.push(`landuse[${i}] (${l.id}) has invalid group ${l.group}`);
+    }
+    if (typeof l.kind !== "string" || !l.kind) errors.push(`landuse[${i}] (${l.id}) missing kind`);
+  });
+
+  tile.railways.forEach((r, i) => {
+    if (!Array.isArray(r.coords) || r.coords.length < 2) {
+      errors.push(`railways[${i}] (${r.id}) needs >=2 points`);
+    }
+    if (typeof r.class !== "string" || !r.class) errors.push(`railways[${i}] (${r.id}) missing class`);
+  });
+
+  tile.amenities.forEach((a, i) => {
+    if (!Number.isFinite(a.x) || !Number.isFinite(a.z)) {
+      errors.push(`amenities[${i}] (${a.id}) has invalid x/z`);
+    }
+    if (typeof a.kind !== "string" || !a.kind) errors.push(`amenities[${i}] (${a.id}) missing kind`);
+  });
+
   const counts = tile.meta.counts ?? {};
   if (counts.roads !== tile.roads.length) warnings.push(`meta.counts.roads ${counts.roads} != ${tile.roads.length}`);
   if (counts.buildings !== tile.buildings.length) warnings.push(`meta.counts.buildings ${counts.buildings} != ${tile.buildings.length}`);
   if (counts.guessed_buildings !== missingHeight.length) warnings.push(`meta.counts.guessed_buildings ${counts.guessed_buildings} != ${missingHeight.length}`);
+  if (counts.landuse !== tile.landuse.length) warnings.push(`meta.counts.landuse ${counts.landuse} != ${tile.landuse.length}`);
+  if (counts.railway !== tile.railways.length) warnings.push(`meta.counts.railway ${counts.railway} != ${tile.railways.length}`);
+  if (counts.amenities !== tile.amenities.length) warnings.push(`meta.counts.amenities ${counts.amenities} != ${tile.amenities.length}`);
 
   return {
     ok: errors.length === 0,
@@ -69,6 +99,9 @@ export function contract(tile) {
       buildings: tile.buildings.length,
       piers: tile.piers.length,
       waters: tile.waters.length,
+      landuse: tile.landuse.length,
+      railway: tile.railways.length,
+      amenities: tile.amenities.length,
     },
   };
 }

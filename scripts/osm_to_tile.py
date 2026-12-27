@@ -4,8 +4,9 @@
 Usage: python3 scripts/osm_to_tile.py <osm.xml> <data/tile.json> <min_lon> <min_lat> <max_lon> <max_lat>
 
 The raw OSM XML is ODbL; the compact tile keeps the attribution in meta.
-Only closed building/pier ways are treated as polygons. Relations are ignored
-by design for this prototype (one tile, no multipolygon assembly).
+Only closed building/pier/landuse/water ways are treated as polygons.
+Railways are open ways. Amenities are tagged nodes. Relations are ignored by
+design for this prototype (one tile, no multipolygon assembly).
 """
 import json
 import math
@@ -20,6 +21,34 @@ DRIVABLE = {
     "service", "cycleway", "busway",
 }
 VISUAL_ONLY = {"footway", "steps", "pedestrian", "corridor", "path", "platform"}
+
+GREEN_LANDUSE = {
+    "grass", "forest", "meadow", "orchard", "vineyard", "recreation_ground",
+    "garden", "village_green", "nature_reserve", "wood", "scrub", "heath",
+    "grassland", "park", "playground", "pitch", "common", "reserve",
+    "golf_course", "wetland",
+}
+URBAN_LANDUSE = {
+    "residential", "commercial", "industrial", "retail", "warehouse",
+    "railway", "construction", "military", "port", "landfill", "brownfield",
+    "greenfield", "cemetery", "farm", "pool", "stadium",
+}
+RAILWAY_CLASSES = {"rail", "light_rail", "subway", "tram", "narrow_gauge"}
+NON_LANDUSE = {
+    "water", "mud", "beach", "cliff", "rock", "scree", "snow",
+    "ice", "sand", "reservoir", "basin",
+}
+
+
+def landuse_group(kind):
+    k = str(kind).lower()
+    if k in NON_LANDUSE:
+        return None
+    if k in GREEN_LANDUSE:
+        return "green"
+    if k in URBAN_LANDUSE:
+        return "urban"
+    return "other"
 
 
 def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: float, max_lat: float) -> None:
@@ -62,12 +91,14 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
                 pass
         return 10.0, True  # silent height: guessed, flagged
 
-    roads, buildings, piers, waters = [], [], [], []
+    roads, buildings, piers, waters, landuse, railways = [], [], [], [], [], []
+    amenities = []
     for w in root.findall("way"):
         t = tags(w)
         pts = coords(w)
         if len(pts) < 2:
             continue
+        closed = pts[0] == pts[-1]
         if "highway" in t:
             roads.append(
                 {
@@ -78,7 +109,7 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
                     "coords": pts,
                 }
             )
-        elif "building" in t and pts[0] == pts[-1]:
+        elif "building" in t and closed:
             h, guessed = height_of(t)
             buildings.append(
                 {
@@ -91,8 +122,40 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
             )
         elif t.get("man_made") == "pier":
             piers.append({"id": f"pier_{w.get('id')}", "coords": pts})
-        elif t.get("natural") == "water" and pts[0] == pts[-1]:
+        elif t.get("natural") == "water" and closed:
             waters.append({"id": f"water_{w.get('id')}", "coords": pts[:-1]})
+        else:
+            kind = t.get("landuse") or t.get("leisure") or t.get("natural")
+            if closed and kind:
+                group = landuse_group(kind)
+                if group:
+                    landuse.append(
+                        {
+                            "id": f"land_{w.get('id')}",
+                            "coords": pts[:-1],
+                            "kind": kind,
+                            "group": group,
+                        }
+                    )
+            if t.get("railway") in RAILWAY_CLASSES:
+                railways.append(
+                    {"id": f"rail_{w.get('id')}", "class": t["railway"], "coords": pts}
+                )
+    for n in root.findall("node"):
+        t = tags(n)
+        kind = t.get("amenity") or t.get("shop") or t.get("public_transport")
+        if not kind:
+            continue
+        x, z = xy(float(n.get("lon")), float(n.get("lat")))
+        amenities.append(
+            {
+                "id": f"node_{n.get('id')}",
+                "kind": kind,
+                "x": x,
+                "z": z,
+                "name": t.get("name"),
+            }
+        )
 
     tile = {
         "meta": {
@@ -116,19 +179,26 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
                 "guessed_buildings": sum(1 for b in buildings if b["guessed"]),
                 "piers": len(piers),
                 "waters": len(waters),
+                "landuse": len(landuse),
+                "railway": len(railways),
+                "amenities": len(amenities),
             },
         },
         "roads": roads,
         "buildings": buildings,
         "piers": piers,
         "waters": waters,
+        "landuse": landuse,
+        "railways": railways,
+        "amenities": amenities,
     }
     with open(out_path, "w") as f:
         json.dump(tile, f, separators=(",", ":"))
     print(
         f"tile: {len(roads)} roads ({tile['meta']['counts']['drivable_roads']} drivable), "
         f"{len(buildings)} buildings ({tile['meta']['counts']['guessed_buildings']} guessed), "
-        f"{len(piers)} piers, {len(waters)} waters -> {out_path}"
+        f"{len(piers)} piers, {len(waters)} waters, "
+        f"{len(landuse)} landuse, {len(railways)} railway, {len(amenities)} amenities -> {out_path}"
     )
 
 

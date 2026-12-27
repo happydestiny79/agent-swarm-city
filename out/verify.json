@@ -1,14 +1,6 @@
 {
   "ok": true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-  "at": "2026-12-26T06:31:28.096Z",
-=======
-  "at": "2026-12-26T17:45:55.110Z",
->>>>>>> origin/main
-=======
-  "at": "2026-12-26T17:02:58.555Z",
->>>>>>> origin/mobile-quality
+  "at": "2026-12-26T21:32:38.410Z",
   "checks": [
     {
       "name": "contract ok",
@@ -48,15 +40,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T06:31:05.353Z\"}"
-=======
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T17:45:40.808Z\"}"
->>>>>>> origin/main
-=======
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T17:02:34.755Z\"}"
->>>>>>> origin/mobile-quality
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-26T21:32:24.307Z\"}"
     },
     {
       "name": "route asset exists",
@@ -67,6 +51,21 @@
       "name": "route length matches sim",
       "pass": true,
       "detail": "5182.4 vs 5182.4"
+    },
+    {
+      "name": "landuse extracted",
+      "pass": true,
+      "detail": "116 polygons"
+    },
+    {
+      "name": "amenities extracted",
+      "pass": true,
+      "detail": "49 points"
+    },
+    {
+      "name": "railways field",
+      "pass": true,
+      "detail": "0 ways"
     },
     {
       "name": "route edges adjacent",
@@ -110,7 +109,7 @@
     }
   ],
   "summary": {
-    "passed": 18,
+    "passed": 21,
     "failed": 0
   }
 }
