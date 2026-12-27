@@ -5,8 +5,9 @@ Usage: python3 scripts/osm_to_tile.py <osm.xml> <data/tile.json> <min_lon> <min_
 
 The raw OSM XML is ODbL; the compact tile keeps the attribution in meta.
 Only closed building/pier/landuse/water ways are treated as polygons.
-Railways are open ways. Amenities are tagged nodes. Relations are ignored by
-design for this prototype (one tile, no multipolygon assembly).
+Railways are open ways. Amenities are tagged nodes. Multipolygon relations
+are assembled into outer rings with inner holes; route/restriction relations
+are ignored.
 """
 import json
 import math
@@ -51,6 +52,117 @@ def landuse_group(kind):
     return "other"
 
 
+def point_in_ring(x, z, ring):
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, zi = ring[i]
+        xj, zj = ring[j]
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def ring_point(ring):
+    if not ring:
+        return None
+    return (sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring))
+
+
+def assemble_rings(members):
+    """Stitch way segments into closed rings, preserving outer/inner roles."""
+    entries = []
+    rings = []
+    for role, pts in members:
+        pts = [tuple(p) for p in pts]
+        if len(pts) < 2:
+            continue
+        if pts[0] == pts[-1]:
+            ring = pts[:-1]
+            if len(ring) >= 3:
+                rings.append((role or "outer", ring))
+            continue
+        if len(pts) >= 3:
+            entries.append((role or "outer", pts))
+    unused = set(range(len(entries)))
+    while unused:
+        start = min(unused)
+        role, ring = entries[start]
+        ring = list(ring)
+        unused.remove(start)
+        closed = False
+        guard = 0
+        while guard < len(entries) + 2:
+            guard += 1
+            end = ring[-1]
+            nxt = None
+            reverse = False
+            for i in sorted(unused):
+                c = entries[i][1]
+                if c[0] == end:
+                    nxt = i
+                    reverse = False
+                    break
+                if c[-1] == end:
+                    nxt = i
+                    reverse = True
+                    break
+            if nxt is None:
+                break
+            c = entries[nxt][1]
+            if reverse:
+                c = list(reversed(c))
+            if c[0] == ring[-1]:
+                ring.extend(c[1:])
+            else:
+                ring.extend(c)
+            unused.remove(nxt)
+            if ring[0] == ring[-1]:
+                closed = True
+                break
+        if closed and len(ring) >= 4 and ring[0] == ring[-1]:
+            rings.append((role, ring[:-1]))
+    return rings
+
+
+def ring_in_ring(inner, outer):
+    for p in (inner[0], ring_point(inner)):
+        if p is not None and point_in_ring(p[0], p[1], outer):
+            return True
+    return False
+
+
+def multipolygon_parts(rel, way_points):
+    tags = {e.get("k"): e.get("v") for e in rel.findall("tag")}
+    if tags.get("man_made") == "pier":
+        kind, kind_tag = "pier", tags.get("man_made")
+    elif tags.get("natural") == "water":
+        kind, kind_tag = "water", tags.get("natural")
+    else:
+        kind_tag = tags.get("landuse") or tags.get("leisure") or tags.get("natural")
+        if not kind_tag:
+            return None, "no landuse/water/pier tags"
+        kind = "landuse"
+    members = []
+    for m in rel.findall("member"):
+        if m.get("type") != "way":
+            continue
+        pts = way_points.get(m.get("ref"))
+        if pts and len(pts) >= 2:
+            members.append((m.get("role") or "outer", pts))
+    rings = assemble_rings(members)
+    outers = [r for role, r in rings if role != "inner"]
+    inners = [r for role, r in rings if role == "inner"]
+    if not outers:
+        return None, "no closed outer rings"
+    polygons = []
+    for outer in outers:
+        holes = [inner for inner in inners if ring_in_ring(inner, outer)]
+        polygons.append((outer, holes))
+    return (kind, kind_tag, polygons), None
+
+
 def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: float, max_lat: float) -> None:
     root = ET.parse(xml_path).getroot()
     nodes = {
@@ -93,9 +205,10 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
 
     roads, buildings, piers, waters, landuse, railways = [], [], [], [], [], []
     amenities = []
+    way_points = {w.get("id"): coords(w) for w in root.findall("way")}
     for w in root.findall("way"):
         t = tags(w)
-        pts = coords(w)
+        pts = way_points.get(w.get("id"), [])
         if len(pts) < 2:
             continue
         closed = pts[0] == pts[-1]
@@ -157,6 +270,58 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
             }
         )
 
+    relation_candidates = 0
+    relation_features = 0
+    skipped_relations = []
+    for rel in root.findall("relation"):
+        rel_tags = {e.get("k"): e.get("v") for e in rel.findall("tag")}
+        if rel_tags.get("type") != "multipolygon":
+            continue
+        parts, err = multipolygon_parts(rel, way_points)
+        if parts is None:
+            if err != "no landuse/water/pier tags":
+                relation_candidates += 1
+                skipped_relations.append({"id": rel.get("id"), "reason": err})
+            continue
+        kind, kind_tag, polygons = parts
+        relation_candidates += 1
+        if kind == "landuse" and landuse_group(kind_tag) is None:
+            skipped_relations.append(
+                {"id": rel.get("id"), "reason": f"unsupported landuse {kind_tag}"}
+            )
+            continue
+        for idx, (outer, holes) in enumerate(polygons):
+            if kind == "water":
+                waters.append(
+                    {
+                        "id": f"water_rel_{rel.get('id')}_{idx}",
+                        "coords": outer,
+                        "holes": holes,
+                        "source": f"relation:{rel.get('id')}",
+                    }
+                )
+            elif kind == "pier":
+                piers.append(
+                    {
+                        "id": f"pier_rel_{rel.get('id')}_{idx}",
+                        "coords": outer,
+                        "holes": holes,
+                        "source": f"relation:{rel.get('id')}",
+                    }
+                )
+            else:
+                landuse.append(
+                    {
+                        "id": f"land_rel_{rel.get('id')}_{idx}",
+                        "coords": outer,
+                        "holes": holes,
+                        "kind": kind_tag,
+                        "group": landuse_group(kind_tag),
+                        "source": f"relation:{rel.get('id')}",
+                    }
+                )
+            relation_features += 1
+
     tile = {
         "meta": {
             "source": "OpenStreetMap",
@@ -172,6 +337,8 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
             },
             "meters_per_deg_lon": round(m_per_lon, 1),
             "meters_per_deg_lat": m_per_lat,
+            "relations": relation_candidates,
+            "skippedRelations": skipped_relations,
             "counts": {
                 "roads": len(roads),
                 "drivable_roads": sum(1 for r in roads if r["drivable"]),
@@ -182,6 +349,7 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
                 "landuse": len(landuse),
                 "railway": len(railways),
                 "amenities": len(amenities),
+                "relations": relation_features,
             },
         },
         "roads": roads,
@@ -198,7 +366,9 @@ def main(xml_path: str, out_path: str, min_lon: float, min_lat: float, max_lon: 
         f"tile: {len(roads)} roads ({tile['meta']['counts']['drivable_roads']} drivable), "
         f"{len(buildings)} buildings ({tile['meta']['counts']['guessed_buildings']} guessed), "
         f"{len(piers)} piers, {len(waters)} waters, "
-        f"{len(landuse)} landuse, {len(railways)} railway, {len(amenities)} amenities -> {out_path}"
+        f"{len(landuse)} landuse, {len(railways)} railway, {len(amenities)} amenities, "
+        f"{relation_features} relation features ({relation_candidates} candidates, "
+        f"{len(skipped_relations)} skipped) -> {out_path}"
     )
 
 

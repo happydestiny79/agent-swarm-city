@@ -8,7 +8,7 @@ One real OpenStreetMap tile — Ybor City, Tampa — turned into a self-containe
 
 - Source: OpenStreetMap, ODbL. bbox `-82.455,28.000` → `-82.440,28.012` (Ybor City).
 - 307 roads (207 drivable), 1,444 buildings (65 missing heights guessed and flagged), 0 piers, 1 water polygon.
-- 6,595 tree instances, 13 placed docks, 116 landuse polygons, 49 amenity points, 0 railway ways.
+- 6,595 tree instances, 13 placed docks, 116 landuse polygons, 49 amenity points, 0 railway ways, 0 multipolygon relation features (this bbox has route/restriction relations only; the fixture covers assembly).
 - Route: 5,182.4 m, 184 points, minimum building clearance 0.92 m, no stuck state.
 
 Missing heights are never silently treated as real: they are guessed, written with `guessed: true`, and counted in `out/buildings.json`.
@@ -17,7 +17,7 @@ Missing heights are never silently treated as real: they are guessed, written wi
 
 ```bash
 npm ci
-npm run verify     # pipeline + 21 checks, writes out/verify.json
+npm run verify     # pipeline + 23 checks, writes out/verify.json
 npm start          # builds and serves http://localhost:8080
 ```
 
@@ -27,7 +27,8 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 
 | Step | Output | Done condition |
 | --- | --- | --- |
-| `01-contract` | `out/contract.json` | tile validates against `tile.schema.json`; no silent heights |
+| `01-contract` | `out/contract.json` | tile validates against `tile.schema.json`; no silent heights; relation fixture passes |
+| `relations-fixture` | `out/relations-fixture.json` | 3 relation features (water/park/pier) + 1 skipped; holes preserved |
 | `02-streets` | `public/assets/streets.glb` | flat ribbons, top faces front-facing, 53.3 km centerlines |
 | `03-buildings` | `public/assets/buildings.glb` | 1,444 extruded footprints, heights 4.5–20.8 m, guesses flagged |
 | `04-trees` | `public/assets/trees.json` | instance count equals row count (6,595) |
@@ -43,6 +44,7 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 - Street furniture and crossings: zebra stripes at ~384 intersections (1,920 stripes), 160 benches, 60 bus shelters, 94 trash cans, 250 manholes, and 312 storefront signs.
 - Trees: four species — 55% palms (curved trunk, 13 fronds, coconuts, leaf-noise texture), lumpy broadleaf, young trees, and bare trees — with smooth multi-lobe canopies, per-tree hue/brightness variation, and per-tree close-up framing.
 - Ground detail: 116 landuse polygons (green park/pitch/playground areas, urban residential/commercial/retail blocks, other), 49 amenity markers (transit platforms, food/services/commerce), and rail beds where present (0 ways in this tile) are drawn from the same OSM extract.
+- Multipolygon relations: assembled outer rings with inner holes for water, landuse and piers; this bbox has 0 relation features (its relations are routes/restrictions), while the fixture covers split rings, an island hole, a park hole, a pier, ignored route/restriction relations, and one skipped broken relation.
 - Instanced roof parapets, rooftop units and doors on the 1,444 footprints, with a brick-leaning palette; a sun disc, foam at the waterline, and bobbing boats.
 - Dashed center markings on drivable roads, instanced windows across the 1,444 footprints, four tree species for the 6,595 trees — palms are 55% of the canopy, with a curved trunk, frond crown, coconuts and leaf-noise texture — plus dock railings, sky gradient with clouds, grass texture, animated water, and a scooter headlight/tail/basket.
 - A camera collision ray keeps the chase cam out of buildings; drag to orbit and scroll to zoom.
@@ -84,7 +86,7 @@ Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows an
 
 Push to `main` (or `master`). `.github/workflows/pages.yml` runs `npm ci`, `npm run verify`, then deploys `dist` with Actions. The first deployment enables Pages via `configure-pages`.
 
-Known limits: OSM relations/multipolygons are ignored by the extract; the route is a DFS traversal with backtracks, not a scenic loop; forward clearance is checked by the ride raycast.
+Known limits: route/restriction relations are ignored (multipolygon relations are assembled); the route is a DFS traversal with backtracks, not a scenic loop; forward clearance is checked by the ride raycast. This bbox contains no multipolygon relations, so `out/relations-fixture.json` covers that path.
 
 ## Attribution
 

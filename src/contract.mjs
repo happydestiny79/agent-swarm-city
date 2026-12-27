@@ -79,6 +79,60 @@ export function contract(tile) {
     if (typeof a.kind !== "string" || !a.kind) errors.push(`amenities[${i}] (${a.id}) missing kind`);
   });
 
+  const holeError = (p, label) => {
+    if (p.holes === undefined) return null;
+    if (!Array.isArray(p.holes)) return `${label} holes must be an array`;
+    for (let j = 0; j < p.holes.length; j++) {
+      const h = p.holes[j];
+      if (!Array.isArray(h) || h.length < 3) return `${label} hole ${j} needs >=3 points`;
+      if (h.some(([x, z]) => !Number.isFinite(x) || !Number.isFinite(z))) {
+        return `${label} hole ${j} has invalid coords`;
+      }
+    }
+    return null;
+  };
+
+  tile.piers.forEach((p, i) => {
+    if (!Array.isArray(p.coords) || p.coords.length < 2) {
+      errors.push(`piers[${i}] (${p.id}) needs >=2 points`);
+    }
+    const e = holeError(p, `piers[${i}] (${p.id})`);
+    if (e) errors.push(e);
+  });
+
+  tile.waters.forEach((p, i) => {
+    if (!Array.isArray(p.coords) || p.coords.length < 3) {
+      errors.push(`waters[${i}] (${p.id}) needs a closed polygon with >=3 points`);
+    }
+    const e = holeError(p, `waters[${i}] (${p.id})`);
+    if (e) errors.push(e);
+  });
+
+  tile.landuse.forEach((l, i) => {
+    const e = holeError(l, `landuse[${i}] (${l.id})`);
+    if (e) errors.push(e);
+  });
+
+  const relationCandidates = tile.meta?.relations;
+  const relationFeatures = tile.meta?.counts?.relations;
+  const skippedRelations = tile.meta?.skippedRelations;
+  if (typeof relationCandidates !== "number") warnings.push("meta.relations missing");
+  else if (typeof relationFeatures !== "number") warnings.push("meta.counts.relations missing");
+  if (Array.isArray(skippedRelations)) {
+    if (
+      skippedRelations.some(
+        (s) => !s || typeof s.id !== "string" || typeof s.reason !== "string"
+      )
+    ) {
+      errors.push("meta.skippedRelations entries need id/reason");
+    }
+    if (skippedRelations.length) {
+      warnings.push(`${skippedRelations.length} multipolygon relation(s) skipped`);
+    }
+  } else if (relationCandidates !== undefined) {
+    warnings.push("meta.skippedRelations missing");
+  }
+
   const counts = tile.meta.counts ?? {};
   if (counts.roads !== tile.roads.length) warnings.push(`meta.counts.roads ${counts.roads} != ${tile.roads.length}`);
   if (counts.buildings !== tile.buildings.length) warnings.push(`meta.counts.buildings ${counts.buildings} != ${tile.buildings.length}`);
@@ -102,6 +156,7 @@ export function contract(tile) {
       landuse: tile.landuse.length,
       railway: tile.railways.length,
       amenities: tile.amenities.length,
+      relations: relationFeatures ?? 0,
     },
   };
 }

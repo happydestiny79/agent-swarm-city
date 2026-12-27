@@ -78,6 +78,7 @@
     "waters": 1,
     "landuse": 116,
     "railway": 0,
-    "amenities": 49
+    "amenities": 49,
+    "relations": 0
   }
 }

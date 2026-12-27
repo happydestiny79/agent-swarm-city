@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { roadWidth, pointInPolygon } from "./geo.js";
+import { roadWidth, pointInPolygon, pointInPolygonWithHoles } from "./geo.js";
 
 const MARK_CLASSES = new Set([
   "motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",
@@ -1426,7 +1426,7 @@ function addBuoys(scene, tile, docksData, rand) {
       attempts++;
       const x = minX + rand() * (maxX - minX);
       const z = minZ + rand() * (maxZ - minZ);
-      if (!pointInPolygon(x, z, w.coords)) continue;
+      if (!pointInPolygonWithHoles(x, z, w.coords, w.holes)) continue;
       let near = false;
       for (const dock of docksData.docks) {
         const dx = x - dock.x;
@@ -1500,6 +1500,12 @@ function addLanduse(scene, tile) {
       const shape = new THREE.Shape();
       l.coords.forEach(([x, z], i) => (i === 0 ? shape.moveTo(x, z) : shape.lineTo(x, z)));
       shape.closePath();
+      for (const hole of l.holes ?? []) {
+        const holePath = new THREE.Path();
+        hole.forEach(([x, z], i) => (i === 0 ? holePath.moveTo(x, z) : holePath.lineTo(x, z)));
+        holePath.closePath();
+        shape.holes.push(holePath);
+      }
       geo = new THREE.ShapeGeometry(shape);
       geo.rotateX(-Math.PI / 2);
       geo.translate(0, 0.006, 0);
@@ -1568,7 +1574,7 @@ const AMENITY_COLORS = {
 
 function addAmenities(scene, tile) {
   const items = (tile.amenities ?? []).filter((a) => {
-    if ((tile.waters ?? []).some((w) => pointInPolygon(a.x, a.z, w.coords))) return false;
+    if ((tile.waters ?? []).some((w) => pointInPolygonWithHoles(a.x, a.z, w.coords, w.holes))) return false;
     if ((tile.buildings ?? []).some((b) => pointInPolygon(a.x, a.z, b.coords))) return false;
     return true;
   });
@@ -2042,6 +2048,12 @@ export async function createWorld(container) {
       else shape.lineTo(x, z);
     });
     shape.closePath();
+    for (const hole of water.holes ?? []) {
+      const holePath = new THREE.Path();
+      hole.forEach(([x, z], i) => (i === 0 ? holePath.moveTo(x, z) : holePath.lineTo(x, z)));
+      holePath.closePath();
+      shape.holes.push(holePath);
+    }
     const geo = new THREE.ShapeGeometry(shape);
     geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, waterMat);
@@ -2223,6 +2235,8 @@ export async function createWorld(container) {
     ).length,
     railMeshes: ["rail-bed", "rail-line"].filter((n) => scene.getObjectByName(n)).length,
     amenitiesMesh: scene.getObjectByName("amenities") ? 1 : 0,
+    waterHoles: (tile.waters ?? []).reduce((n, w) => n + (w.holes?.length ?? 0), 0),
+    landuseHoles: (tile.landuse ?? []).reduce((n, l) => n + (l.holes?.length ?? 0), 0),
   };
   addFoam(scene, tile, docksData, makeRandom(99));
   addBuoys(scene, tile, docksData, makeRandom(808));
