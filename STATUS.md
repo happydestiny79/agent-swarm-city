@@ -6,6 +6,6 @@
 - This bbox has 0 multipolygon relations (route/restriction only); the fixture covers 3 relation features (water island hole, park hole, pier) plus 1 skipped broken relation.
 - Scene/geo honor holes for water, landuse, buoys, amenities, trees and docks; a browser smoke with 1 water + 1 landuse hole reported `waterHoles: 1, landuseHoles: 1` with no console errors.
 - `npm run verify` → 23/23 checks, including the relation fixture.
-- PR: <!-- filled when opened -->
+- PR: #5 — https://github.com/happydestiny79/agent-swarm-city/pull/5
 
 
