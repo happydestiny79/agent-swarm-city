@@ -10,16 +10,16 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 - `npm run verify` → 24/24 locally, including the relation fixture and route backtrack guard.
 - Only console error was `GET /favicon.ico 404`; fixed here with an inline SVG data-URI icon.
 
-## Current slice: route (PR #6)
+## Current slice: route (PR #8)
 - Central hub start n143; backtrack distance now counts toward the 5,000 m cap. Route 5,021.8 m / 126 points, 709.5 m backtrack, max 11 consecutive, 23 repeats; minimum clearance 2.51 m; ride complete.
 - `npm run verify` → 24/24 checks, including the route backtrack guard and the relation fixture.
-- State: verified and merge-ready, waiting on the owner. PR #6 — <!-- filled when opened -->
+- State: verified and merge-ready, waiting on the owner. PR #8 — https://github.com/happydestiny79/agent-swarm-city/pull/8
 
 ## Previous: multipolygons/relations — PR #5
 - Extractor assembles multipolygon relations into outer rings with inner holes; water, landuse and pier relation features are emitted, and broken/unsupported relations are logged in `meta.skippedRelations` instead of dropped silently.
 - This bbox has 0 multipolygon relations (route/restriction only); the fixture covers 3 relation features (water island hole, park hole, pier) plus 1 skipped broken relation.
 - Scene/geo honor holes for water, landuse, buoys, amenities, trees and docks; a browser smoke with 1 water + 1 landuse hole reported `waterHoles: 1, landuseHoles: 1` with no console errors.
-- PR #5 — https://github.com/happydestiny79/agent-swarm-city/pull/5 (no PR checks: `pages.yml` only runs on push to `main`).
+- PR #5 — https://github.com/happydestiny79/agent-swarm-city/pull/5 (merged; no PR checks: `pages.yml` only runs on push to `main`).
 
 ## Known issues
 - Visual polish is outstanding and scoped in issue #6 — https://github.com/happydestiny79/agent-swarm-city/issues/6 (untextured building faces, canopy-less trees, flat ground, flat sky, low chase camera, oversized help panel).
@@ -30,4 +30,4 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 - One owner at a time. This repo is in the 0-to-1 lane (gameplay, tile pipeline, `verify` contract, CI). Issue #6 is written as the baton for the visual-polish lane; once the owner says the repo moves to Grok Bot, edits here pause until it comes back.
 
 ## Single next step
-- Owner: merge PR #6 (route, 24/24) after PR #5 if it is not already merged, then hand issue #6 to the polish lane.
+- Owner: merge PR #8 (route, 24/24), then hand issue #6 to the polish lane.
