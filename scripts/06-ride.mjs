@@ -11,7 +11,7 @@ const tile = JSON.parse(fs.readFileSync(path.join(ROOT, "data/tile.json"), "utf8
 
 const graph = buildGraph(tile.roads, tile.buildings);
 const startKey = routeStart(graph, tile.roads);
-const route = graphRoute(graph, startKey, 4000);
+const route = graphRoute(graph, startKey, 5000);
 const ride = createRide({ roads: tile.roads, buildings: tile.buildings, route, speed: 8 });
 
 const dt = 1 / 15;

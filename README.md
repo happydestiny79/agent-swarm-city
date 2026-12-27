@@ -9,7 +9,7 @@ One real OpenStreetMap tile — Ybor City, Tampa — turned into a self-containe
 - Source: OpenStreetMap, ODbL. bbox `-82.455,28.000` → `-82.440,28.012` (Ybor City).
 - 307 roads (207 drivable), 1,444 buildings (65 missing heights guessed and flagged), 0 piers, 1 water polygon.
 - 6,595 tree instances, 13 placed docks, 116 landuse polygons, 49 amenity points, 0 railway ways, 0 multipolygon relation features (this bbox has route/restriction relations only; the fixture covers assembly).
-- Route: 5,182.4 m, 184 points, minimum building clearance 0.92 m, no stuck state.
+- Route: 5,021.8 m, 126 points from central hub n143, minimum building clearance 2.51 m, no stuck; 709.5 m backtrack, max 11 consecutive segments.
 
 Missing heights are never silently treated as real: they are guessed, written with `guessed: true`, and counted in `out/buildings.json`.
 
@@ -17,7 +17,7 @@ Missing heights are never silently treated as real: they are guessed, written wi
 
 ```bash
 npm ci
-npm run verify     # pipeline + 23 checks, writes out/verify.json
+npm run verify     # pipeline + 24 checks, writes out/verify.json
 npm start          # builds and serves http://localhost:8080
 ```
 
@@ -33,7 +33,7 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 | `03-buildings` | `public/assets/buildings.glb` | 1,444 extruded footprints, heights 4.5–20.8 m, guesses flagged |
 | `04-trees` | `public/assets/trees.json` | instance count equals row count (6,595) |
 | `05-docks` | `public/assets/docks.placed.json` | 13 docks placed on water/pier geometry |
-| `06-ride` | `out/ride.json`, `out/stuck.json` | route is graph-connected, full loop, no stuck |
+| `06-ride` | `out/ride.json`, `out/stuck.json` | route is graph-connected, complete, no stuck; ≤900 m backtrack and ≤15 consecutive segments |
 
 `src/geo.js` and `src/ride-core.js` are pure data/logic with no three.js dependency, so Node and the browser share one source of truth. The rider only reads world data and writes `stuck.json`; it never patches meshes.
 
@@ -86,7 +86,7 @@ Append `?lite=1` for slower devices. In QA mode the lite preset keeps shadows an
 
 Push to `main` (or `master`). `.github/workflows/pages.yml` runs `npm ci`, `npm run verify`, then deploys `dist` with Actions. The first deployment enables Pages via `configure-pages`.
 
-Known limits: route/restriction relations are ignored (multipolygon relations are assembled); the route is a DFS traversal with backtracks, not a scenic loop; forward clearance is checked by the ride raycast. This bbox contains no multipolygon relations, so `out/relations-fixture.json` covers that path.
+Known limits: route/restriction relations are ignored (multipolygon relations are assembled); the route is a capped DFS from a central hub, with backtracking counted in the cap and held to ~710 m / max 11 consecutive, but the tree-like network still requires some retraces; forward clearance is checked by the ride raycast. This bbox contains no multipolygon relations, so `out/relations-fixture.json` covers that path.
 
 ## Attribution
 

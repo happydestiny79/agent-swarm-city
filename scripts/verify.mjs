@@ -145,6 +145,38 @@ if (route?.route) {
 }
 check("route edges adjacent", jumps === 0, `${jumps} jumps of ${route?.route?.length - 1 ?? 0}`);
 
+const segmentKey = (a, b) =>
+  [`${a[0].toFixed(2)},${a[1].toFixed(2)}`, `${b[0].toFixed(2)},${b[1].toFixed(2)}`]
+    .sort()
+    .join("~");
+function routeMetrics(points) {
+  const seen = new Set();
+  let repeats = 0;
+  let backtrackM = 0;
+  let maxRun = 0;
+  let run = 0;
+  for (let i = 1; i < points.length; i++) {
+    const k = segmentKey(points[i - 1], points[i]);
+    const m = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    if (seen.has(k)) {
+      repeats += 1;
+      backtrackM += m;
+      run += 1;
+      maxRun = Math.max(maxRun, run);
+    } else {
+      run = 0;
+    }
+    seen.add(k);
+  }
+  return { points: points.length, repeats, backtrackM, maxRun };
+}
+const rm = route?.route ? routeMetrics(route.route) : null;
+check(
+  "route backtrack",
+  Boolean(rm) && rm.maxRun <= 15 && rm.backtrackM <= 900,
+  `${rm?.backtrackM.toFixed(1) ?? 0} m backtrack, max ${rm?.maxRun ?? 0} consecutive, ${rm?.repeats ?? 0} repeats`
+);
+
 const DIST = path.join(ROOT, "dist");
 check("dist index", fs.existsSync(path.join(DIST, "index.html")));
 check("dist bundle", fs.existsSync(path.join(DIST, "bundle.js")));

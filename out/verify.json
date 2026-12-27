@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-27T05:56:19.016Z",
+  "at": "2026-12-27T19:24:49.088Z",
   "checks": [
     {
       "name": "contract ok",
@@ -35,22 +35,22 @@
     {
       "name": "ride completed",
       "pass": true,
-      "detail": "{\"distance\":5182.9,\"progress\":1.0001,\"x\":186.8,\"z\":308.4}"
+      "detail": "{\"distance\":5021.9,\"progress\":1,\"x\":339.5,\"z\":251.3}"
     },
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":186.8,\"z\":308.4,\"yaw\":-1.7232431030357511,\"distance\":5182.933333334006,\"routeLength\":5182.421815278179,\"progress\":1.000098702512852,\"speed\":8,\"elapsed\":647.8666666667508,\"buildingClearance\":46.86245832220071,\"offRoadClearance\":0,\"minClearance\":0.9249803854641834,\"updatedAt\":\"2026-12-27T05:56:05.574Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-27T19:24:36.173Z\"}"
     },
     {
       "name": "route asset exists",
       "pass": true,
-      "detail": "184 points"
+      "detail": "126 points"
     },
     {
       "name": "route length matches sim",
       "pass": true,
-      "detail": "5182.4 vs 5182.4"
+      "detail": "5021.8 vs 5021.8"
     },
     {
       "name": "landuse extracted",
@@ -80,7 +80,12 @@
     {
       "name": "route edges adjacent",
       "pass": true,
-      "detail": "0 jumps of 183"
+      "detail": "0 jumps of 125"
+    },
+    {
+      "name": "route backtrack",
+      "pass": true,
+      "detail": "709.5 m backtrack, max 11 consecutive, 23 repeats"
     },
     {
       "name": "dist index",
@@ -119,7 +124,7 @@
     }
   ],
   "summary": {
-    "passed": 23,
+    "passed": 24,
     "failed": 0
   }
 }
