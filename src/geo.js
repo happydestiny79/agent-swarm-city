@@ -150,8 +150,12 @@ export function buildGraph(roads, buildings = []) {
 
 export function graphRoute(graph, startKey, maxMeters = 4000) {
   // DFS walk: traverse every drivable edge once, backtrack when stuck, cap by distance.
+  // Backtrack distance counts toward the cap so the route does not run past the target.
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-  const start = byId.get(startKey) ?? graph.nodes.find((n) => n.edges.some((e) => e.drivable));
+  const start =
+    byId.get(startKey) ??
+    graph.nodes.find((n) => `${n.x.toFixed(2)},${n.z.toFixed(2)}` === startKey) ??
+    graph.nodes.find((n) => n.edges.some((e) => e.drivable));
   if (!start) return [[0, 0]];
 
   const seenEdges = new Set();
@@ -175,7 +179,9 @@ export function graphRoute(graph, startKey, maxMeters = 4000) {
       if (stack.length) {
         const back = stack[stack.length - 1];
         const last = route[route.length - 1];
-        if (Math.hypot(last[0] - back.x, last[1] - back.z) > 0.01) {
+        const seg = Math.hypot(last[0] - back.x, last[1] - back.z);
+        if (seg > 0.01) {
+          distance += seg;
           route.push([back.x, back.z]);
         }
       }
@@ -193,22 +199,36 @@ export function routeLength(route) {
 }
 
 export function routeStart(graph, roads) {
-  // Prefer a central, high-degree drivable node near the tile middle.
-  const drivableNodes = graph.nodes.filter((n) => n.edges.some((e) => e.drivable));
+  // Prefer a central, high-degree drivable hub and return its node id.
+  const drivableNodes = graph.nodes.filter((n) => n.edges.some((e) => e.drivable && !e.blocked));
+  if (!drivableNodes.length) return graph.nodes[0]?.id ?? "";
+  let minX = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxZ = -Infinity;
+  for (const n of drivableNodes) {
+    minX = Math.min(minX, n.x);
+    maxX = Math.max(maxX, n.x);
+    minZ = Math.min(minZ, n.z);
+    maxZ = Math.max(maxZ, n.z);
+  }
+  const cx = (minX + maxX) / 2;
+  const cz = (minZ + maxZ) / 2;
+  const span = Math.max(maxX - minX, maxZ - minZ) || 1;
   let best = null;
   let bestScore = -Infinity;
   for (const n of drivableNodes) {
     const degree = n.edges.filter((e) => e.drivable && !e.blocked).length;
     const roadClass = n.edges.find((e) => e.drivable && !e.blocked)?.class ?? "";
     const classWeight = ["primary", "secondary", "tertiary", "residential"].includes(roadClass) ? 3 : 1;
-    const central = 1 - Math.min(1, Math.hypot(n.x, n.z) / 900);
+    const central = 1 - Math.min(1, Math.hypot(n.x - cx, n.z - cz) / (span * 0.6));
     const score = degree * classWeight * (0.5 + central);
     if (score > bestScore) {
       bestScore = score;
       best = n;
     }
   }
-  return best ? `${best.x.toFixed(2)},${best.z.toFixed(2)}` : `${drivableNodes[0].x.toFixed(2)},${drivableNodes[0].z.toFixed(2)}`;
+  return best ? best.id : drivableNodes[0].id;
 }
 
 export function makeTrees(tile, { seed = 7, spacing = 13, offset = 4.5, dedupe = 6 } = {}) {
