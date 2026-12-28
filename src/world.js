@@ -214,7 +214,7 @@ function makeYoungGeometry() {
   return mergeParts(parts);
 }
 
-function makeBareGeometry() {
+export function makeBareGeometry() {
   const parts = [];
   const trunk = new THREE.CylinderGeometry(0.16, 0.26, 4.4, 7);
   trunk.translate(0, 2.2, 0);
@@ -230,6 +230,22 @@ function makeBareGeometry() {
     displace(b, 0.02, 2.0);
     parts.push(colorize(b, 0x5a4632));
   }
+  // Small winter canopy so the bare species is not a trunk-only silhouette.
+  const canopy = new THREE.IcosahedronGeometry(1.1, 1);
+  canopy.scale(1.25, 0.8, 1.25);
+  canopy.translate(0, 4.65, 0);
+  displace(canopy, 0.12, 2.2);
+  parts.push(colorize(canopy, 0x3d7a40));
+  const canopyLow = new THREE.IcosahedronGeometry(0.8, 1);
+  canopyLow.scale(1.1, 0.9, 1.1);
+  canopyLow.translate(-0.6, 4.35, 0.35);
+  displace(canopyLow, 0.1, 2.2);
+  parts.push(colorize(canopyLow, 0x458147));
+  const canopyHigh = new THREE.IcosahedronGeometry(0.55, 1);
+  canopyHigh.scale(1.0, 0.9, 1.0);
+  canopyHigh.translate(0.55, 5.0, -0.3);
+  displace(canopyHigh, 0.08, 2.2);
+  parts.push(colorize(canopyHigh, 0x3d7a40));
   return mergeParts(parts);
 }
 

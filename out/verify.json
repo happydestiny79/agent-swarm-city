@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-27T19:54:00.794Z",
+  "at": "2026-12-28T00:52:32.459Z",
   "checks": [
     {
       "name": "contract ok",
@@ -28,6 +28,11 @@
       "detail": "{\"ok\":true,\"rows\":6595,\"instances\":6595,\"seed\":7,\"spacing\":13,\"offset\":4.5,\"dedupe\":6}"
     },
     {
+      "name": "tree3 canopy",
+      "pass": true,
+      "detail": "412 canopy vertices above 4.8m"
+    },
+    {
       "name": "docks placed",
       "pass": true,
       "detail": "{\"ok\":true,\"count\":13,\"sources\":[\"water\"]}"
@@ -40,7 +45,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-27T19:53:47.855Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-28T00:52:19.676Z\"}"
     },
     {
       "name": "route asset exists",
@@ -129,7 +134,7 @@
     }
   ],
   "summary": {
-    "passed": 25,
+    "passed": 26,
     "failed": 0
   }
 }
