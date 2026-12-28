@@ -17,7 +17,7 @@ Missing heights are never silently treated as real: they are guessed, written wi
 
 ```bash
 npm ci
-npm run verify     # pipeline + 25 checks, writes out/verify.json
+npm run verify     # pipeline + 26 checks, writes out/verify.json
 npm start          # builds and serves http://localhost:8080
 ```
 
@@ -42,7 +42,7 @@ Use the local server for the stuck sink (`POST /api/stuck` → `out/stuck.json`)
 - Chase cam about 14 m behind the scooter with a short look-ahead; the **Overview** button pulls out to 340 m and back.
 - Raised sidewalks (0.06 m) with concrete texture and curbs; storefronts, awnings and canopies on low buildings; antennas and water tanks on tall roofs; 420 pedestrians, 700 streetlights, 80 buoys, and 13 watercraft (sail, ferry, tug and barge).
 - Street furniture and crossings: zebra stripes at ~384 intersections (1,920 stripes), 160 benches, 60 bus shelters, 94 trash cans, 250 manholes, and 312 storefront signs.
-- Trees: four species — 55% palms (curved trunk, 13 fronds, coconuts, leaf-noise texture), lumpy broadleaf, young trees, and bare trees — with smooth multi-lobe canopies, per-tree hue/brightness variation, and per-tree close-up framing.
+- Trees: four species — 55% palms (curved trunk, 13 fronds, coconuts, leaf-noise texture), lumpy broadleaf, young trees, and a bare winter tree with a small canopy — with smooth multi-lobe canopies, per-tree hue/brightness variation, and per-tree close-up framing.
 - Ground detail: 116 landuse polygons (green park/pitch/playground areas, urban residential/commercial/retail blocks, other), 49 amenity markers (transit platforms, food/services/commerce), and rail beds where present (0 ways in this tile) are drawn from the same OSM extract.
 - Multipolygon relations: assembled outer rings with inner holes for water, landuse and piers; this bbox has 0 relation features (its relations are routes/restrictions), while the fixture covers split rings, an island hole, a park hole, a pier, ignored route/restriction relations, and one skipped broken relation.
 - Instanced roof parapets, rooftop units and doors on the 1,444 footprints, with a brick-leaning palette; a sun disc, foam at the waterline, and bobbing boats.

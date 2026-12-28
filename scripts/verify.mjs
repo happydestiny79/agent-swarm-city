@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { buildGraph } from "../src/geo.js";
+import { makeBareGeometry } from "../src/world.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const checks = [];
@@ -68,6 +69,13 @@ check("streets built", streets?.segments > 0 && streets.vertices > 0, JSON.strin
 check("buildings built", buildings?.buildings > 0 && buildings?.skipped === 0, JSON.stringify(buildings ?? {}));
 check("guessed heights flagged", buildings?.guessed > 0 && contract?.missingHeightCount === buildings.guessed, "");
 check("trees rows == instances", trees?.rows === trees?.instances && trees.rows > 0, JSON.stringify(trees ?? {}));
+const canopyGeo = makeBareGeometry();
+const canopyPos = canopyGeo.getAttribute("position");
+let canopyVerts = 0;
+for (let i = 0; i < canopyPos.count; i++) {
+  if (canopyPos.getY(i) > 4.8) canopyVerts += 1;
+}
+check("tree3 canopy", canopyVerts > 0, `${canopyVerts} canopy vertices above 4.8m`);
 check("docks placed", docks?.count > 0, JSON.stringify(docks ?? {}));
 check("ride completed", ride?.ok === true && ride?.stuck === false && ride?.final.progress >= 0.999, JSON.stringify(ride?.final ?? {}));
 check("stuck.json clean", stuck?.ok === true && stuck?.stuck === false, JSON.stringify(stuck ?? {}));

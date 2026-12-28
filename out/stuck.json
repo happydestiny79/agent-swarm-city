@@ -2,20 +2,20 @@
   "ok": true,
   "stuck": false,
   "reason": null,
-  "x": 1430.85,
-  "z": 903.68,
+  "x": 1429.2,
+  "z": 901,
   "yaw": 1.018,
-  "distance": 3.15,
+  "distance": 0,
   "routeLength": 5021.81,
-  "progress": 0.0006,
-  "speed": 9,
-  "elapsed": 0.35,
-  "buildingClearance": 25.732,
+  "progress": 0,
+  "speed": 0,
+  "elapsed": 0,
+  "buildingClearance": 25.494,
   "offRoadClearance": 0,
   "lap": 0,
   "ray": {
-    "down": 1.57,
+    "down": null,
     "forward": null
   },
-  "updatedAt": "2026-12-27T19:57:04.505Z"
+  "updatedAt": "2026-12-28T00:55:07.524Z"
 }
