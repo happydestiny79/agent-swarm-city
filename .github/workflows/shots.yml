@@ -37,8 +37,13 @@ jobs:
         env:
           LIVE_URL: https://happydestiny79.github.io/agent-swarm-city/
 
-      - name: Install Playwright chromium
-        run: npx --yes playwright@1 install --with-deps chromium
+      - name: Install Playwright (module + chromium browser)
+        # `npx playwright install` only fetches browsers; scripts/ci-shots.mjs
+        # imports the `playwright` module, which `npm ci` does not install.
+        # --no-save keeps package.json/package-lock untouched for a CI-only need.
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
 
       - name: Shoot phone, desktop and a close view
         run: node scripts/ci-shots.mjs

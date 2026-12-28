@@ -1,8 +1,18 @@
 # Status — Agent-Swarm City (Ybor)
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Live: https://happydestiny79.github.io/agent-swarm-city/
-Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pages.yml` on push to `main`; the workflow runs `npm run verify`)
+Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pages.yml` on push to `main`; that workflow runs `npm run verify`)
+
+## Ready gate — the five fields
+
+- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `6f46e23`.
+- **What's playable**: one real OSM tile of Ybor City, ridden as a robot electric scooter — orbit and ride, pause, day/dusk/night lighting, snap + share, and a HUD whose help paragraph collapses behind a `?` on phones. The 5,021.8 m route runs start to finish.
+- **Test results**: `npm run verify` → **26/26**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
+- **Known bugs**: ~710 m of the route retraces edges (max 11 consecutive); the visual pass of issue #6 is still open; `?qa=bare` does not populate `window.__qa`, so QA metrics are missing for that view.
+- **Next step**: confirm `Playtest shots` is green on `main`, then open the single `ready-for-playtest` issue (label already exists on this repo).
+
+The detailed sections below are the history behind those five lines.
 
 ## Verified on the deployed page (2026-12-27, real Chromium, 1280×800)
 - **The headless "loading one OSM tile…" stall does not reproduce in a real browser.** The boot overlay reaches `opacity: 0` and detaches; the scene renders with live telemetry (`riding lap`, speed 32, progress 0.1%, route 5021.8 m, `ray down 1.57 m`, `ray fwd clear`). "loading one OSM tile…" is a static string in `index.html`, and there is no runtime OSM fetch — `scripts/osm_to_tile.py` bakes the tile at build time. The headless symptom was the overlay not clearing in that environment, not a tile failure.
@@ -14,7 +24,7 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 - Added three icosahedron canopy lobes to `makeBareGeometry` (tree3); the bare trunk now has a small winter canopy with green vertex colors.
 - Verify builds the tree3 geometry and asserts 412 canopy vertices above 4.8m; 26/26.
 - Browser: normal desktop smoke (1280×800, canvas 640×400, riding, pause/resume, zero console errors); `?qa=bare` captures at 1280×800 and 390×844 (canvas 780×1688, zero errors); before/after desktop diff 27.19% changed, green pixels 30 → 33,562. `?qa=bare` does not populate `window.__qa` (QA metrics gap), but the close-up renders.
-- State: verified and merge-ready, waiting on the owner. PR #10 — https://github.com/happydestiny79/agent-swarm-city/pull/10
+- State: **merged 2026-12-28** as `6a6ad9a` — PR #10, https://github.com/happydestiny79/agent-swarm-city/pull/10
 
 ## Previous: HUD (PR #9)
 - On screens ≤760 px the HUD help paragraph is collapsed behind a `?` toggle; desktop keeps it visible. Telemetry/controls unchanged. Captured at 1280×800 and 390×844, zero console errors.
@@ -33,10 +43,10 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 ## Known issues
 - Polish pass (issue #6 — https://github.com/happydestiny79/agent-swarm-city/issues/6): ground/buildings/sky and the tree3 canopy are in the tree; remaining are the camera/full visual review and final captures at 390×844 and 1280×800 for the whole pass.
 - The 5 km route still includes ~710 m of retraced edges (max 11 consecutive) because the network is tree-like; a future route pass can reduce it further.
-- `pages.yml` has no `pull_request` trigger, so PRs get no CI; `npm run verify` only runs on push to `main`. Adding a PR trigger would catch a broken tile before merge.
+- ~~`pages.yml` has no `pull_request` trigger, so PRs get no CI.~~ Fixed 2026-12-28: `pr-checks.yml` runs `npm ci` + `npm run verify` on every pull request (first run passed on PR #11 in 1m14s).
 
 ## Handoff
 - One owner at a time. This repo is in the 0-to-1 lane (gameplay, tile pipeline, `verify` contract, CI). Issue #6 is written as the baton for the visual-polish lane; once the owner says the repo moves to Grok Bot, edits here pause until it comes back.
 
 ## Single next step
-- Owner: merge PR #10 (tree3 canopy, 26/26), then camera/full-pass captures and issue #6 completion.
+- Get `Playtest shots` green on `main` (this PR), then open the one `ready-for-playtest` issue. After that the camera/full-pass captures in issue #6 are the next slice.
