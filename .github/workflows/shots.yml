@@ -1,0 +1,54 @@
+name: Playtest shots
+
+# Evidence for the ready gate: phone + desktop screenshots of the DEPLOYED site,
+# taken after the scene boots, uploaded as the `shots` artifact.
+# Pattern: skill github-handoff-workflow -> references/ci-screenshots.md
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Wait for the live site to serve this commit
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -fsSL -o /dev/null -w '%{http_code}' "$LIVE_URL" || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 12
+          done
+          echo "live URL never returned 200" >&2
+          exit 1
+        env:
+          LIVE_URL: https://happydestiny79.github.io/agent-swarm-city/
+
+      - name: Install Playwright chromium
+        run: npx --yes playwright@1 install --with-deps chromium
+
+      - name: Shoot phone, desktop and a close view
+        run: node scripts/ci-shots.mjs
+        env:
+          LIVE_URL: https://happydestiny79.github.io/agent-swarm-city/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: qa/ci/
+          if-no-files-found: error
+          retention-days: 30
