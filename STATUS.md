@@ -14,7 +14,7 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 - Added three icosahedron canopy lobes to `makeBareGeometry` (tree3); the bare trunk now has a small winter canopy with green vertex colors.
 - Verify builds the tree3 geometry and asserts 412 canopy vertices above 4.8m; 26/26.
 - Browser: normal desktop smoke (1280×800, canvas 640×400, riding, pause/resume, zero console errors); `?qa=bare` captures at 1280×800 and 390×844 (canvas 780×1688, zero errors); before/after desktop diff 27.19% changed, green pixels 30 → 33,562. `?qa=bare` does not populate `window.__qa` (QA metrics gap), but the close-up renders.
-- State: verified and merge-ready, waiting on the owner. PR #10 — <!-- filled when opened -->
+- State: verified and merge-ready, waiting on the owner. PR #10 — https://github.com/happydestiny79/agent-swarm-city/pull/10
 
 ## Previous: HUD (PR #9)
 - On screens ≤760 px the HUD help paragraph is collapsed behind a `?` toggle; desktop keeps it visible. Telemetry/controls unchanged. Captured at 1280×800 and 390×844, zero console errors.
