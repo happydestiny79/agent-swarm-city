@@ -165,8 +165,20 @@ export function graphRoute(graph, startKey, maxMeters = 4000) {
 
   while (stack.length && distance < maxMeters) {
     const cur = stack[stack.length - 1];
-    const nextEdge = cur.edges.find((e) => e.drivable && !e.blocked && !seenEdges.has(e.id));
-    if (nextEdge) {
+    const candidates = cur.edges.filter((e) => e.drivable && !e.blocked && !seenEdges.has(e.id));
+    if (candidates.length) {
+      // Prefer the branch with the most unseen drivable edges, then the longer
+      // edge. This keeps the ride on one long exploration instead of popping
+      // into short side streets and backtracking, which is what made the old
+      // route spend ~710 m retracing.
+      const unvisitedDegree = (node) =>
+        node.edges.filter((e) => e.drivable && !e.blocked && !seenEdges.has(e.id)).length;
+      candidates.sort((a, b) => {
+        const an = byId.get(a.to === cur.id ? a.from : a.to);
+        const bn = byId.get(b.to === cur.id ? b.from : b.to);
+        return unvisitedDegree(bn) - unvisitedDegree(an) || b.length - a.length;
+      });
+      const nextEdge = candidates[0];
       seenEdges.add(nextEdge.id);
       const nxt = byId.get(nextEdge.to === cur.id ? nextEdge.from : nextEdge.to);
       if (nxt) {
