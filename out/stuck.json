@@ -2,20 +2,16 @@
   "ok": true,
   "stuck": false,
   "reason": null,
-  "x": 1429.2,
-  "z": 901,
-  "yaw": 1.018,
-  "distance": 0,
-  "routeLength": 5021.81,
-  "progress": 0,
-  "speed": 0,
-  "elapsed": 0,
-  "buildingClearance": 25.494,
+  "x": 718.3,
+  "z": 166.3,
+  "yaw": -1.5688307273607163,
+  "distance": 5011.200000000536,
+  "routeLength": 5011.175345865686,
+  "progress": 1.0000049198308079,
+  "speed": 8,
+  "elapsed": 626.400000000067,
+  "buildingClearance": 19.2800414937313,
   "offRoadClearance": 0,
-  "lap": 0,
-  "ray": {
-    "down": null,
-    "forward": null
-  },
-  "updatedAt": "2026-12-28T00:55:07.524Z"
+  "minClearance": 6.2460174896700265,
+  "updatedAt": "2026-12-31T05:19:50.093Z"
 }

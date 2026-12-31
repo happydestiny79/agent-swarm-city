@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-28T00:52:32.459Z",
+  "at": "2026-12-31T05:20:03.569Z",
   "checks": [
     {
       "name": "contract ok",
@@ -40,22 +40,22 @@
     {
       "name": "ride completed",
       "pass": true,
-      "detail": "{\"distance\":5021.9,\"progress\":1,\"x\":339.5,\"z\":251.3}"
+      "detail": "{\"distance\":5011.2,\"progress\":1,\"x\":718.3,\"z\":166.3}"
     },
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":339.5,\"z\":251.3,\"yaw\":0.01255164206956812,\"distance\":5021.866666667212,\"routeLength\":5021.813510468273,\"progress\":1.000010585060323,\"speed\":8,\"elapsed\":627.7333333334014,\"buildingClearance\":24.899999999999977,\"offRoadClearance\":0,\"minClearance\":2.5057575113445125,\"updatedAt\":\"2026-12-28T00:52:19.676Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":718.3,\"z\":166.3,\"yaw\":-1.5688307273607163,\"distance\":5011.200000000536,\"routeLength\":5011.175345865686,\"progress\":1.0000049198308079,\"speed\":8,\"elapsed\":626.400000000067,\"buildingClearance\":19.2800414937313,\"offRoadClearance\":0,\"minClearance\":6.2460174896700265,\"updatedAt\":\"2026-12-31T05:19:50.093Z\"}"
     },
     {
       "name": "route asset exists",
       "pass": true,
-      "detail": "126 points"
+      "detail": "43 points"
     },
     {
       "name": "route length matches sim",
       "pass": true,
-      "detail": "5021.8 vs 5021.8"
+      "detail": "5011.2 vs 5011.2"
     },
     {
       "name": "landuse extracted",
@@ -85,12 +85,12 @@
     {
       "name": "route edges adjacent",
       "pass": true,
-      "detail": "0 jumps of 125"
+      "detail": "0 jumps of 42"
     },
     {
       "name": "route backtrack",
       "pass": true,
-      "detail": "709.5 m backtrack, max 11 consecutive, 23 repeats"
+      "detail": "0.0 m backtrack, max 0 consecutive, 0 repeats"
     },
     {
       "name": "dist index",
