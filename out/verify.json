@@ -1,7 +1,12 @@
 {
   "ok": true,
-  "at": "2026-12-31T05:20:03.569Z",
+  "at": "2026-12-31T05:45:30.387Z",
   "checks": [
+    {
+      "name": "route order synthetic",
+      "pass": true,
+      "detail": "old: {\"points\":7,\"repeats\":2,\"backtrackM\":40,\"maxRun\":1}\nnew: {\"points\":4,\"repeats\":0,\"backtrackM\":0,\"maxRun\":0}\nroute order test ok"
+    },
     {
       "name": "contract ok",
       "pass": true,
@@ -45,7 +50,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":718.3,\"z\":166.3,\"yaw\":-1.5688307273607163,\"distance\":5011.200000000536,\"routeLength\":5011.175345865686,\"progress\":1.0000049198308079,\"speed\":8,\"elapsed\":626.400000000067,\"buildingClearance\":19.2800414937313,\"offRoadClearance\":0,\"minClearance\":6.2460174896700265,\"updatedAt\":\"2026-12-31T05:19:50.093Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":718.3,\"z\":166.3,\"yaw\":-1.5688307273607163,\"distance\":5011.200000000536,\"routeLength\":5011.175345865686,\"progress\":1.0000049198308079,\"speed\":8,\"elapsed\":626.400000000067,\"buildingClearance\":19.2800414937313,\"offRoadClearance\":0,\"minClearance\":6.2460174896700265,\"updatedAt\":\"2026-12-31T05:45:16.049Z\"}"
     },
     {
       "name": "route asset exists",
@@ -134,7 +139,7 @@
     }
   ],
   "summary": {
-    "passed": 26,
+    "passed": 27,
     "failed": 0
   }
 }
