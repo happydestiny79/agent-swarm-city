@@ -191,6 +191,16 @@ check(
   `${rm?.backtrackM.toFixed(1) ?? 0} m backtrack, max ${rm?.maxRun ?? 0} consecutive, ${rm?.repeats ?? 0} repeats`
 );
 
+const CAP = 5000;
+const maxSeg = route?.route
+  ? Math.max(...route.route.slice(1).map(([x, z], i) => Math.hypot(x - route.route[i][0], z - route.route[i][1])))
+  : 0;
+check(
+  "route cap",
+  Boolean(ride) && Boolean(route) && ride.routeLength <= CAP + maxSeg && ride.routeLength >= CAP - 1,
+  `${ride?.routeLength?.toFixed(1) ?? 0} m (cap ${CAP}, max segment ${maxSeg.toFixed(1)} m)`
+);
+
 const DIST = path.join(ROOT, "dist");
 check("dist index", fs.existsSync(path.join(DIST, "index.html")));
 check("dist bundle", fs.existsSync(path.join(DIST, "bundle.js")));

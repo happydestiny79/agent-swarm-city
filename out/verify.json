@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-31T05:45:30.387Z",
+  "at": "2026-12-31T05:53:30.418Z",
   "checks": [
     {
       "name": "route order synthetic",
@@ -50,7 +50,7 @@
     {
       "name": "stuck.json clean",
       "pass": true,
-      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":718.3,\"z\":166.3,\"yaw\":-1.5688307273607163,\"distance\":5011.200000000536,\"routeLength\":5011.175345865686,\"progress\":1.0000049198308079,\"speed\":8,\"elapsed\":626.400000000067,\"buildingClearance\":19.2800414937313,\"offRoadClearance\":0,\"minClearance\":6.2460174896700265,\"updatedAt\":\"2026-12-31T05:45:16.049Z\"}"
+      "detail": "{\"ok\":true,\"stuck\":false,\"reason\":null,\"x\":718.3,\"z\":166.3,\"yaw\":-1.5688307273607163,\"distance\":5011.200000000536,\"routeLength\":5011.175345865686,\"progress\":1.0000049198308079,\"speed\":8,\"elapsed\":626.400000000067,\"buildingClearance\":19.2800414937313,\"offRoadClearance\":0,\"minClearance\":6.2460174896700265,\"updatedAt\":\"2026-12-31T05:53:17.676Z\"}"
     },
     {
       "name": "route asset exists",
@@ -98,6 +98,11 @@
       "detail": "0.0 m backtrack, max 0 consecutive, 0 repeats"
     },
     {
+      "name": "route cap",
+      "pass": true,
+      "detail": "5011.2 m (cap 5000, max segment 300.9 m)"
+    },
+    {
       "name": "dist index",
       "pass": true,
       "detail": ""
@@ -139,7 +144,7 @@
     }
   ],
   "summary": {
-    "passed": 27,
+    "passed": 28,
     "failed": 0
   }
 }
