@@ -50,3 +50,7 @@ The detailed sections below are the history behind those five lines.
 
 ## Single next step
 - Get `Playtest shots` green on `main` (this PR), then open the one `ready-for-playtest` issue. After that the camera/full-pass captures in issue #6 are the next slice.
+
+## Overnight — 2026-12-31
+- Grok Bot lane activated via issue #6: visual-polish slices 1 (favicon) and 2 (ground), one PR each, smallest first. Gameplay, tile pipeline, verify.mjs, and CI stay with Hermes.
+- No Grok PR yet; merge only when checks are green. Next: Grok visual slices, then playtest/visual sign-off.
