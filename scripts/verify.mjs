@@ -36,6 +36,12 @@ if (!skipBuild) {
   }
 }
 
+const routeOrder = spawnSync(process.execPath, [path.join(ROOT, "scripts", "test_route_order.mjs")], {
+  cwd: ROOT,
+  encoding: "utf8",
+});
+check("route order synthetic", routeOrder.status === 0, (routeOrder.stdout + routeOrder.stderr).trim().slice(-400));
+
 function readJSON(rel) {
   try {
     return JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
