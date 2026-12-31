@@ -57,3 +57,6 @@ The detailed sections below are the history behind those five lines.
 - Merged PR #15 (`test: lock in degree-first route ordering`, 3884177): synthetic hub test asserts old 40 m backtrack vs new 0; verify 28/28. Route lane is locked.
 - Merged PR #16 (`test: lock in the 5 km route cap`, 01386b2): route cap guard passes 5,011.2 m vs 5,000 cap / 300.9 m max segment; verify 28/28. Route lane is fully guarded.
 - No Grok PR yet; merge only when checks are green. Next: fix tree QA metrics (tree2/3/4 return no tree), then Grok visual slices, then playtest/visual sign-off.
+
+## Overnight close — 2026-12-31
+- 07:17 EST — overnight merge loop completed with 0 merges / 0 held; no open PRs. Grok lane #6 remains pending; no Grok PR.
