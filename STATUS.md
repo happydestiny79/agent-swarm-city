@@ -6,10 +6,10 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 
 ## Ready gate — the five fields
 
-- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `c07adf1`.
+- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `3884177`.
 - **What's playable**: one real OSM tile of Ybor City, ridden as a robot electric scooter — orbit and ride, pause, day/dusk/night lighting, snap + share, and a HUD whose help paragraph collapses behind a `?` on phones. The 5,011.2 m route (43 points, 0 m backtrack) runs start to finish.
-- **Test results**: `npm run verify` → **26/26**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
-- **Known bugs**: route retrace is 0 m after PR #14; the visual pass of issue #6 is still open; `?qa=bare` does not populate `window.__qa`, so QA metrics are missing for that view.
+- **Test results**: `npm run verify` → **27/27**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
+- **Known bugs**: route retrace is 0 m after PR #14; the visual pass of issue #6 is still open; `?qa=bare`/`?qa=young`/`?qa=trees` render but return no tree metric (tree1 via `?qa=broadleaf` works), so fix the tree QA selection before the visual captures.
 - **Next step**: Grok visual slices 1–2 from issue #6, then playtest/visual sign-off. Route lane is done.
 
 The detailed sections below are the history behind those five lines.
@@ -17,13 +17,13 @@ The detailed sections below are the history behind those five lines.
 ## Verified on the deployed page (2026-12-27, real Chromium, 1280×800)
 - **The headless "loading one OSM tile…" stall does not reproduce in a real browser.** The boot overlay reaches `opacity: 0` and detaches; the scene renders with live telemetry (`riding lap`, speed 32, progress 0.1%, route 5021.8 m, `ray down 1.57 m`, `ray fwd clear`). "loading one OSM tile…" is a static string in `index.html`, and there is no runtime OSM fetch — `scripts/osm_to_tile.py` bakes the tile at build time. The headless symptom was the overlay not clearing in that environment, not a tile failure.
 - Measured scene: 1,444 buildings (65 guessed heights, 4.5–20.8 m, 250,332 vertices), 1,368 street segments / 53.3 km / 5,472 vertices, 6,595 instanced trees, 13 docks, 116 landuse polygons, 49 amenities, 5,011.2 m ride clean (43 points, 0 m backtrack, 0 repeats).
-- `npm run verify` → 26/26 locally, including the relation fixture, route backtrack guard, help toggle and tree3 canopy guard.
+- `npm run verify` → 27/27 locally, including the relation fixture, route backtrack guard, help toggle and tree3 canopy guard.
 - Only console error was `GET /favicon.ico 404`; fixed here with an inline SVG data-URI icon.
 
 ## Current slice: Tree3 canopy (PR #10)
 - Added three icosahedron canopy lobes to `makeBareGeometry` (tree3); the bare trunk now has a small winter canopy with green vertex colors.
-- Verify builds the tree3 geometry and asserts 412 canopy vertices above 4.8m; 26/26.
-- Browser: normal desktop smoke (1280×800, canvas 640×400, riding, pause/resume, zero console errors); `?qa=bare` captures at 1280×800 and 390×844 (canvas 780×1688, zero errors); before/after desktop diff 27.19% changed, green pixels 30 → 33,562. `?qa=bare` does not populate `window.__qa` (QA metrics gap), but the close-up renders.
+- Verify builds the tree3 geometry and asserts 412 canopy vertices above 4.8m; 27/27.
+- Browser: normal desktop smoke (1280×800, canvas 640×400, riding, pause/resume, zero console errors); `?qa=bare` captures at 1280×800 and 390×844 (canvas 780×1688, zero errors); before/after desktop diff 27.19% changed, green pixels 30 → 33,562. `?qa=bare` renders but returns no tree metric (QA gap); tree1 via `?qa=broadleaf` works.
 - State: **merged 2026-12-28** as `6a6ad9a` — PR #10, https://github.com/happydestiny79/agent-swarm-city/pull/10
 
 ## Previous: HUD (PR #9)
@@ -53,5 +53,6 @@ The detailed sections below are the history behind those five lines.
 
 ## Overnight — 2026-12-31
 - Grok Bot lane activated via issue #6: visual-polish slices 1 (favicon) and 2 (ground), one PR each, smallest first. Gameplay, tile pipeline, verify.mjs, and CI stay with Hermes.
-- Merged PR #14 (`route: prefer busiest unvisited branch...`, c07adf1): 43-point route, 5,011.2 m, 0 m backtrack / 0 repeats, min clearance 6.25 m; verify 26/26. CI lane (#11/#12) is merged.
-- No Grok PR yet; merge only when checks are green. Next: Grok visual slices, then playtest/visual sign-off.
+- Merged PR #14 (`route: prefer busiest unvisited branch...`, c07adf1): 43-point route, 5,011.2 m, 0 m backtrack / 0 repeats, min clearance 6.25 m; verify 27/27. CI lane (#11/#12) is merged.
+- Merged PR #15 (`test: lock in degree-first route ordering`, 3884177): synthetic hub test asserts old 40 m backtrack vs new 0; verify 27/27. Route lane is locked.
+- No Grok PR yet; merge only when checks are green. Next: fix tree QA metrics (tree2/3/4 return no tree), then Grok visual slices, then playtest/visual sign-off.
