@@ -27,3 +27,48 @@ jobs:
       - run: npm ci
       - name: npm run verify
         run: npm run verify
+
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Install Playwright (module + chromium)
+        # Same pattern as shots.yml: the ci-shots script imports the module,
+        # which npm ci does not install. --no-save keeps package.json clean.
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Playtest shots (local PR build)
+        # Serve the PR build with the app's own server (handles POST /api/stuck
+        # and sends no-store), then shoot desktop/phone/close and fail on a
+        # blank frame, missing canvas, console error, or failed request.
+        run: |
+          PORT=4173 node server.mjs > /tmp/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            code=$(curl -fsSL -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/ || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          [ "$code" = "200" ] || { echo "local server never returned 200" >&2; exit 1; }
+          LIVE_URL=http://127.0.0.1:4173/ node scripts/ci-shots.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-shots
+          path: qa/ci/
+          if-no-files-found: error
+          retention-days: 30
