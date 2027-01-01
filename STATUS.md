@@ -6,11 +6,11 @@ Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pa
 
 ## Ready gate — the five fields
 
-- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `01386b2`.
+- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `74d262e`.
 - **What's playable**: one real OSM tile of Ybor City, ridden as a robot electric scooter — orbit and ride, pause, day/dusk/night lighting, snap + share, and a HUD whose help paragraph collapses behind a `?` on phones. The 5,011.2 m route (43 points, 0 m backtrack) runs start to finish.
-- **Test results**: `npm run verify` → **28/28**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
+- **Test results**: `npm run verify` → **28/28**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). PR checks also run a local shots job on the PR build (desktop/phone/close; fails on blank frame/missing canvas/console error/failed request; 2m57s green on PR #17). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
 - **Known bugs**: route retrace is 0 m after PR #14; the visual pass of issue #6 is still open; `?qa=bare`/`?qa=young`/`?qa=trees` render but return no tree metric (tree1 via `?qa=broadleaf` works), so fix the tree QA selection before the visual captures.
-- **Next step**: Grok visual slices 1–2 from issue #6, then playtest/visual sign-off. Route lane is done.
+- **Next step**: PR shots gate is live (PR #17). Next: mobile interaction smoke / tree QA check; Grok visual slices remain the visual lane. Route lane is done.
 
 The detailed sections below are the history behind those five lines.
 
@@ -56,7 +56,12 @@ The detailed sections below are the history behind those five lines.
 - Merged PR #14 (`route: prefer busiest unvisited branch...`, c07adf1): 43-point route, 5,011.2 m, 0 m backtrack / 0 repeats, min clearance 6.25 m; verify 28/28. CI lane (#11/#12) is merged.
 - Merged PR #15 (`test: lock in degree-first route ordering`, 3884177): synthetic hub test asserts old 40 m backtrack vs new 0; verify 28/28. Route lane is locked.
 - Merged PR #16 (`test: lock in the 5 km route cap`, 01386b2): route cap guard passes 5,011.2 m vs 5,000 cap / 300.9 m max segment; verify 28/28. Route lane is fully guarded.
-- No Grok PR yet; merge only when checks are green. Next: fix tree QA metrics (tree2/3/4 return no tree), then Grok visual slices, then playtest/visual sign-off.
+- Merged PR #17 (`ci: run playtest shots on PR builds`, 74d262e): PR checks now run verify + local shots (desktop/phone/close; 559783/531788/335761 B, exit 0, 2m57s). CI lane expanded; visual/gameplay PRs get screenshot evidence before merge.
+- No Grok PR yet; merge only when checks are green. Next: mobile interaction smoke / tree QA check, then Grok visual slices.
 
 ## Overnight close — 2026-12-31
-- 07:17 EST — overnight merge loop completed with 0 merges / 0 held; no open PRs. Grok lane #6 remains pending; no Grok PR.
+- Superseded by the 2027-01-01 entry below.
+
+## Overnight close — 2027-01-01 (cont.)
+- 23:09 EST — PR #17 merged (74d262e): PR checks now run verify + local shots (desktop/phone/close; 559783/531788/335761 B, exit 0). verify 28/28.
+- Tree QA gap and Grok visual lane remain. Next: mobile interaction smoke / tree QA check.
