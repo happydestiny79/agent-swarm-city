@@ -2551,7 +2551,10 @@ export async function createWorld(container) {
       qaTree = findTreeNear(
         qaScooter?.position?.x ?? 0,
         qaScooter?.position?.z ?? 0,
-        1000,
+        // Tree QA modes need the whole tile: species away from the scooter
+        // (>1000 m, and even >5000 m) returned null before, so bare/trees
+        // had no metric. 20 km covers the tile/route envelope.
+        20000,
         opts.species || null
       );
     }
