@@ -1,16 +1,16 @@
 # Status — Agent-Swarm City (Ybor)
 
-Last updated: 2026-12-31 by ruben
+Last updated: 2027-01-01 by ruben
 Live: https://happydestiny79.github.io/agent-swarm-city/
 Repo: `happydestiny79/agent-swarm-city` (public, Pages via `.github/workflows/pages.yml` on push to `main`; that workflow runs `npm run verify`)
 
 ## Ready gate — the five fields
 
-- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `74d262e`.
+- **Live URL**: https://happydestiny79.github.io/agent-swarm-city/ — HTTP 200, served from `main` at `9ba6553`.
 - **What's playable**: one real OSM tile of Ybor City, ridden as a robot electric scooter — orbit and ride, pause, day/dusk/night lighting, snap + share, and a HUD whose help paragraph collapses behind a `?` on phones. The 5,011.2 m route (43 points, 0 m backtrack) runs start to finish.
-- **Test results**: `npm run verify` → **28/28**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). PR checks also run a local shots job on the PR build (desktop/phone/close; fails on blank frame/missing canvas/console error/failed request; 2m57s green on PR #17). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
+- **Test results**: `npm run verify` → **28/28**, run on every push to `main` by `pages.yml` and on every PR by `pr-checks.yml` (added 2026-12-28). PR checks also run a local shots job on the PR build (desktop/phone/close; fails on blank frame/missing canvas/console error/failed request; 2m57s green on PR #17) and the HUD interaction smoke on mobile/desktop (separate processes; riding speed 32, paused 0, reset lap 0, all controls toggle, no console errors; 6m11s green on PR #18). `Playtest shots` (`shots.yml`) shoots the deployed page at 1440×900, 390×844@2x and `?qa=close`; its first run failed because the `playwright` module was never installed — fixed in the same PR that updates this file.
 - **Known bugs**: route retrace is 0 m after PR #14; the visual pass of issue #6 is still open; `?qa=bare`/`?qa=young`/`?qa=trees` render but return no tree metric (tree1 via `?qa=broadleaf` works), so fix the tree QA selection before the visual captures.
-- **Next step**: PR shots gate is live (PR #17). Next: mobile interaction smoke / tree QA check; Grok visual slices remain the visual lane. Route lane is done.
+- **Next step**: interaction smoke is green (PR #18). Next: tree QA check/fix; Grok visual slices remain the visual lane. Route lane is done.
 
 The detailed sections below are the history behind those five lines.
 
@@ -20,7 +20,14 @@ The detailed sections below are the history behind those five lines.
 - `npm run verify` → 28/28 locally, including the relation fixture, route backtrack guard, help toggle and tree3 canopy guard.
 - Only console error was `GET /favicon.ico 404`; fixed here with an inline SVG data-URI icon.
 
-## Current slice: Tree3 canopy (PR #10)
+## Current slice: HUD interaction smoke (PR #18)
+- New `scripts/ci-interaction.mjs` drives the real app on mobile (390×844 touch) and desktop (1440×900): boot, ride speed, pause/resume (state/speed/frozen progress), time cycle, view toggle, help panel, quality, ghost checkbox, reset, no console errors/failed requests. Mobile/desktop run as separate processes. Local: both exit 0 (speed 32 riding, 0 paused, reset lap 0).
+- CI: runs after `ci-shots` in the shots job on the PR build; verify 28/28, shots 6m11s green on PR #18.
+
+## Previous: local PR shots (PR #17)
+- PR checks now run verify + local shots (desktop/phone/close; 559783/531788/335761 B, exit 0, 2m57s). CI lane expanded; visual/gameplay PRs get screenshot evidence before merge.
+
+## Previous: Tree3 canopy (PR #10)
 - Added three icosahedron canopy lobes to `makeBareGeometry` (tree3); the bare trunk now has a small winter canopy with green vertex colors.
 - Verify builds the tree3 geometry and asserts 412 canopy vertices above 4.8m; 28/28.
 - Browser: normal desktop smoke (1280×800, canvas 640×400, riding, pause/resume, zero console errors); `?qa=bare` captures at 1280×800 and 390×844 (canvas 780×1688, zero errors); before/after desktop diff 27.19% changed, green pixels 30 → 33,562. `?qa=bare` renders but returns no tree metric (QA gap); tree1 via `?qa=broadleaf` works.
@@ -44,6 +51,7 @@ The detailed sections below are the history behind those five lines.
 - Polish pass (issue #6 — https://github.com/happydestiny79/agent-swarm-city/issues/6): ground/buildings/sky and the tree3 canopy are in the tree; remaining are the camera/full visual review and final captures at 390×844 and 1280×800 for the whole pass.
 - Route retrace was ~710 m (126 points, 23 repeats, max 11); PR #14 reduced it to 0 m / 0 repeats with a 43-point simple path and 6.25 m min clearance. Visual pass issue #6 remains.
 - ~~`pages.yml` has no `pull_request` trigger, so PRs get no CI.~~ Fixed 2026-12-28: `pr-checks.yml` runs `npm ci` + `npm run verify` on every pull request (first run passed on PR #11 in 1m14s).
+- Test-harness note: the HUD interaction smoke invokes handlers directly (not real DOM clicks) because a real DOM click hits a headless-SwiftShader "scheduled navigations" wait; the buttons are verified topmost/visible. Harness limitation, not a game bug.
 
 ## Handoff
 - One owner at a time. This repo is in the 0-to-1 lane (gameplay, tile pipeline, `verify` contract, CI). Issue #6 is written as the baton for the visual-polish lane; once the owner says the repo moves to Grok Bot, edits here pause until it comes back.
@@ -57,11 +65,13 @@ The detailed sections below are the history behind those five lines.
 - Merged PR #15 (`test: lock in degree-first route ordering`, 3884177): synthetic hub test asserts old 40 m backtrack vs new 0; verify 28/28. Route lane is locked.
 - Merged PR #16 (`test: lock in the 5 km route cap`, 01386b2): route cap guard passes 5,011.2 m vs 5,000 cap / 300.9 m max segment; verify 28/28. Route lane is fully guarded.
 - Merged PR #17 (`ci: run playtest shots on PR builds`, 74d262e): PR checks now run verify + local shots (desktop/phone/close; 559783/531788/335761 B, exit 0, 2m57s). CI lane expanded; visual/gameplay PRs get screenshot evidence before merge.
-- No Grok PR yet; merge only when checks are green. Next: mobile interaction smoke / tree QA check, then Grok visual slices.
+- Merged PR #18 (`test: add HUD interaction smoke for mobile + desktop`, 9ba6553): PR checks run ci-shots + interaction mobile/desktop (separate processes); logs show speed 32 riding, 0 paused, reset lap 0, all controls toggle, no console errors. verify 28/28, shots 6m11s green. Interaction smoke is green.
+- No Grok PR yet; merge only when checks are green. Next: tree QA check/fix; Grok visual slices remain the visual lane.
 
 ## Overnight close — 2026-12-31
 - Superseded by the 2027-01-01 entry below.
 
 ## Overnight close — 2027-01-01 (cont.)
 - 23:09 EST — PR #17 merged (74d262e): PR checks now run verify + local shots (desktop/phone/close; 559783/531788/335761 B, exit 0). verify 28/28.
-- Tree QA gap and Grok visual lane remain. Next: mobile interaction smoke / tree QA check.
+- 00:59 EST — PR #18 merged (9ba6553): PR checks run ci-shots + interaction mobile/desktop (separate processes); speed 32 riding / 0 paused / reset lap 0, all controls toggle, no console errors. verify 28/28, shots 6m11s green.
+- Tree QA gap and Grok visual lane remain. Next: tree QA check/fix; interaction smoke is green.
