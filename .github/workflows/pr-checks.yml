@@ -64,6 +64,10 @@ jobs:
           done
           [ "$code" = "200" ] || { echo "local server never returned 200" >&2; exit 1; }
           LIVE_URL=http://127.0.0.1:4173/ node scripts/ci-shots.mjs
+          # HUD interaction smoke: mobile and desktop in separate browser
+          # processes so a crash/state bleed in one view can't fail the other.
+          LIVE_URL=http://127.0.0.1:4173/ VIEW=mobile node scripts/ci-interaction.mjs
+          LIVE_URL=http://127.0.0.1:4173/ VIEW=desktop node scripts/ci-interaction.mjs
 
       - uses: actions/upload-artifact@v4
         if: always()
